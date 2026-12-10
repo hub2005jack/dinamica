@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador Geométrico-Dinámico: Radio de las Curvas (R y R_min) — Huangjuewan</title>
+  <style>
+    :root {
+      --bg-page: #070c17;
+      --bg-card: #0e1626;
+      --bg-card-2: #121c30;
+      --bg-input: #080e1a;
+      --border: #1e2d47;
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --blue: #3b82f6;
+      --blue-bright: #60a5fa;
+      --red: #ef4444;
+      --red-bright: #f87171;
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 20% 0%, #101d36 0%, var(--bg-page) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 22px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      background: rgba(14, 22, 38, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ef4444 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+    }
+
+    .brand-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .top-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      user-select: none;
+    }
+
+    .btn-top-base {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      padding: 9px 14px;
+    }
+
+    .btn-top-base:hover {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+
+    .btn-top-ghost {
+      background: var(--bg-card-2);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+    }
+
+    .btn-top-ghost:hover {
+      background: #1b2944;
+      border-color: #33486e;
+    }
+
+    /* MAIN TWO-COLUMN GRID */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+    }
+
+    /* LEFT VIEWPORT CARD */
+    .viewport-header {
+      padding: 15px 20px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .viewport-title-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .viewport-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-left: 18px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #09101d;
+      line-height: 0;
+    }
+
+    #curveCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 760 / 540;
+    }
+
+    /* Floating Top-Left Legend Card */
+    .floating-legend {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(10, 17, 31, 0.88);
+      border: 1px solid rgba(51, 69, 102, 0.85);
+      border-radius: 12px;
+      padding: 10px 13px;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      line-height: 1.38;
+    }
+
+    .floating-legend-title {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+    }
+
+    .legend-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .leg-line-blue {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--blue);
+      box-shadow: 0 0 6px rgba(59, 130, 246, 0.8);
+      flex-shrink: 0;
+    }
+
+    .leg-line-red {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--red);
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.8);
+      flex-shrink: 0;
+    }
+
+    .leg-dashed-amber {
+      width: 16px;
+      height: 0;
+      border-top: 2.5px dashed var(--amber);
+      flex-shrink: 0;
+    }
+
+    .leg-sector-emerald {
+      width: 14px;
+      height: 11px;
+      border-radius: 2px 10px 2px 2px;
+      background: rgba(16, 185, 129, 0.25);
+      border: 1.5px solid var(--emerald);
+      margin-left: 1px;
+      margin-right: 1px;
+      flex-shrink: 0;
+    }
+
+    /* Floating Bottom-Right Telemetry Readout */
+    .floating-telemetry {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      background: rgba(10, 17, 31, 0.9);
+      border: 1px solid rgba(51, 69, 102, 0.85);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      line-height: 1.62;
+      min-width: 225px;
+    }
+
+    .floating-telemetry strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .tel-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-badge {
+      margin-top: 8px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .status-ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-bright);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+
+    .status-fail {
+      background: rgba(239, 68, 68, 0.18);
+      color: var(--red-bright);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+    }
+
+    /* RIGHT COLUMN */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-section {
+      padding: 18px 20px;
+    }
+
+    .panel-heading {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .control-group {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .control-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .stepper-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px 6px;
+    }
+
+    .btn-step {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #17243d;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0;
+    }
+
+    .btn-step:hover {
+      background: #24385e;
+      color: #ffffff;
+    }
+
+    .input-number {
+      width: 56px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .input-number::-webkit-outer-spin-button,
+    .input-number::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .input-unit {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding-right: 4px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e2d47;
+      outline: none;
+      margin: 4px 0 7px;
+    }
+
+    #lSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--emerald);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+    }
+
+    #thetaSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+    }
+
+    #vSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--blue-bright);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(96, 165, 250, 0.8);
+    }
+
+    #anSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+    }
+
+    .range-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    .range-highlight-blue {
+      color: var(--blue-bright);
+      font-weight: 700;
+    }
+
+    .range-highlight-emerald {
+      color: var(--emerald-bright);
+      font-weight: 700;
+    }
+
+    .range-highlight-amber {
+      color: var(--amber-bright);
+      font-weight: 700;
+    }
+
+    /* MATH STEPS */
+    .step-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .step-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-box.emerald-step {
+      border-left-color: var(--emerald);
+    }
+
+    .step-box.amber-step {
+      border-left-color: var(--amber);
+    }
+
+    .step-box.red-step {
+      border-left-color: var(--red);
+    }
+
+    .step-heading {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 4px;
+    }
+
+    .step-expr {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .val-blue { color: var(--blue-bright); font-weight: 700; }
+    .val-emerald { color: var(--emerald-bright); font-weight: 700; }
+    .val-amber { color: var(--amber-bright); font-weight: 700; }
+    .val-red { color: var(--red-bright); font-weight: 700; }
+
+    .verdict-line {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-soft);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .floating-legend,
+      .floating-telemetry {
+        position: static;
+        margin: 10px;
+        pointer-events: auto;
+      }
+      .canvas-wrap {
+        padding-bottom: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17a9 9 0 0 1 14 0" />
+            <path d="M12 19L6.5 11.5" stroke-dasharray="2.5 2.5" />
+            <path d="M12 19L17.5 11.5" stroke-dasharray="2.5 2.5" />
+            <circle cx="12" cy="19" r="2" fill="#ffffff" />
+            <path d="M9.5 15.6a4.5 4.5 0 0 1 5 0" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Simulador Geométrico-Dinámico: Radio de las Curvas (R y R_min)</h1>
+          <p class="brand-subtitle">Intercambiador Vial de Huangjuewan · Chongqing, China (Análisis Geométrico y Dinámico)</p>
+        </div>
+      </div>
+
+      <div class="top-buttons">
+        <button id="btnBaseCase" class="btn-top-base" type="button">
+          ↺ Caso Base (L=157.08m, θ=120°, V=45km/h)
+        </button>
+        <button id="btnExpoMode" class="btn-top-ghost" type="button">
+          ⛶ Modo Exposición
+        </button>
+        <button id="btnDownloadHtml" class="btn-top-ghost" type="button">
+          ⬇ Descargar HTML
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-grid">
+      <!-- LEFT CARD: ARC RAMP VIEWPORT -->
+      <section class="card" aria-label="Vista en Planta del Arco de Rampa Curva">
+        <div class="viewport-header">
+          <div class="viewport-title-row">
+            <span class="live-dot"></span>
+            <span>Vista en Planta - Arco de Rampa Curva (Intercambiador Huangjuewan)</span>
+          </div>
+          <p class="viewport-sub">Geometría de arco circular (R = L/θ) y verificación frente al radio mínimo (R_min = v²/a_n,obj)</p>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="curveCanvas"></canvas>
+
+          <!-- Top-Left Legend Card -->
+          <div class="floating-legend">
+            <div class="floating-legend-title">ELEMENTOS Y VECTORES</div>
+            <div class="legend-row">
+              <span class="leg-line-blue"></span>
+              <span>Velocidad tangencial (v)</span>
+            </div>
+            <div class="legend-row">
+              <span class="leg-line-red"></span>
+              <span>Aceleración normal (a_n)</span>
+            </div>
+            <div class="legend-row">
+              <span class="leg-dashed-amber"></span>
+              <span>Radio mínimo (R_min punteado)</span>
+            </div>
+            <div class="legend-row">
+              <span class="leg-sector-emerald"></span>
+              <span>Ángulo central (θ) y arco (L)</span>
+            </div>
+          </div>
+
+          <!-- Bottom-Right Telemetry Readout -->
+          <div class="floating-telemetry">
+            <div class="tel-row">
+              <span>Radio geométrico R:</span>
+              <strong id="telR">75.00 m</strong>
+            </div>
+            <div class="tel-row">
+              <span>Curvatura κ = 1/R:</span>
+              <strong id="telKappa">0.0133 m⁻¹</strong>
+            </div>
+            <div class="tel-row">
+              <span>Radio mínimo R_min:</span>
+              <strong id="telRmin">62.50 m</strong>
+            </div>
+            <div class="tel-row">
+              <span>Acel. normal real a_n:</span>
+              <strong id="telAn">2.08 m/s²</strong>
+            </div>
+            <div id="telStatus" class="status-badge status-ok">✓ CUMPLE (R ≥ R_min)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT STACK: INPUT PARAMETERS + LIVE MATH -->
+      <aside class="right-stack">
+        <!-- Card 1: Parameters -->
+        <section class="card panel-section" aria-label="Parámetros Geométricos y Dinámicos">
+          <h2 class="panel-heading">Parámetros Geométricos y Dinámicos</h2>
+
+          <!-- 1. Arc Length L -->
+          <div class="control-group">
+            <div class="control-header">
+              <label for="lNumberInput" class="control-label">Longitud de arco (L)</label>
+              <div class="stepper-box">
+                <button id="lMinusBtn" class="btn-step" type="button" aria-label="Disminuir longitud de arco">-</button>
+                <input id="lNumberInput" class="input-number" type="number" min="30" max="300" step="0.01" value="157.08">
+                <span class="input-unit">m</span>
+                <button id="lPlusBtn" class="btn-step" type="button" aria-label="Aumentar longitud de arco">+</button>
+              </div>
+            </div>
+            <input id="lSlider" type="range" min="30" max="300" step="1" value="157">
+            <div class="range-meta">
+              <span>30 m</span>
+              <span id="lSublabel" class="range-highlight-emerald">R = 75.00 m</span>
+              <span>300 m</span>
+            </div>
+          </div>
+
+          <!-- 2. Central Angle theta -->
+          <div class="control-group">
+            <div class="control-header">
+              <label for="thetaNumberInput" class="control-label">Ángulo central (θ)</label>
+              <div class="stepper-box">
+                <button id="thetaMinusBtn" class="btn-step" type="button" aria-label="Disminuir ángulo central">-</button>
+                <input id="thetaNumberInput" class="input-number" type="number" min="30" max="240" step="1" value="120">
+                <span class="input-unit">°</span>
+                <button id="thetaPlusBtn" class="btn-step" type="button" aria-label="Aumentar ángulo central">+</button>
+              </div>
+            </div>
+            <input id="thetaSlider" type="range" min="30" max="240" step="1" value="120">
+            <div class="range-meta">
+              <span>30°</span>
+              <span id="thetaRadSublabel" class="range-highlight-blue">2.0944 rad</span>
+              <span>240°</span>
+            </div>
+          </div>
+
+          <!-- 3. Velocity V -->
+          <div class="control-group">
+            <div class="control-header">
+              <label for="vNumberInput" class="control-label">Velocidad del vehículo (V)</label>
+              <div class="stepper-box">
+                <button id="vMinusBtn" class="btn-step" type="button" aria-label="Disminuir velocidad">-</button>
+                <input id="vNumberInput" class="input-number" type="number" min="15" max="100" step="1" value="45">
+                <span class="input-unit">km/h</span>
+                <button id="vPlusBtn" class="btn-step" type="button" aria-label="Aumentar velocidad">+</button>
+              </div>
+            </div>
+            <input id="vSlider" type="range" min="15" max="100" step="1" value="45">
+            <div class="range-meta">
+              <span>15 km/h</span>
+              <span id="vMsSublabel" class="range-highlight-blue">12.50 m/s</span>
+              <span>100 km/h</span>
+            </div>
+          </div>
+
+          <!-- 4. Target Normal Acceleration a_n,obj -->
+          <div class="control-group">
+            <div class="control-header">
+              <label for="anNumberInput" class="control-label">Acel. normal objetivo (a_n,obj)</label>
+              <div class="stepper-box">
+                <button id="anMinusBtn" class="btn-step" type="button" aria-label="Disminuir aceleración objetivo">-</button>
+                <input id="anNumberInput" class="input-number" type="number" min="0.5" max="5.0" step="0.1" value="2.5">
+                <span class="input-unit">m/s²</span>
+                <button id="anPlusBtn" class="btn-step" type="button" aria-label="Aumentar aceleración objetivo">+</button>
+              </div>
+            </div>
+            <input id="anSlider" type="range" min="0.5" max="5.0" step="0.1" value="2.5">
+            <div class="range-meta">
+              <span>0.5 m/s² (Suave)</span>
+              <span id="anSublabel" class="range-highlight-amber">R_min = 62.50 m</span>
+              <span>5.0 m/s² (Exigente)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 2: Live Math Resolution -->
+        <section class="card panel-section" aria-label="Resolución Matemática en Vivo">
+          <h2 class="panel-heading">Resolución Matemática en Vivo</h2>
+
+          <div class="step-box">
+            <div class="step-heading">Paso 1: Conversión de ángulo central a radianes</div>
+            <div id="step1Text" class="step-expr"></div>
+          </div>
+
+          <div class="step-box emerald-step">
+            <div class="step-heading">Paso 2: Radio geométrico (R = L / θ) y curvatura (κ = 1 / R)</div>
+            <div id="step2Text" class="step-expr"></div>
+          </div>
+
+          <div class="step-box">
+            <div class="step-heading">Paso 3: Conversión de velocidad (km/h → m/s)</div>
+            <div id="step3Text" class="step-expr"></div>
+          </div>
+
+          <div id="step4Box" class="step-box amber-step">
+            <div class="step-heading">Paso 4: Radio mínimo requerido (R_min = v² / a_n,obj) y verificación</div>
+            <div id="step4Text" class="step-expr"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // ESTADO DEL SIMULADOR (CASO BASE: L=157.08 m, θ=120°, V=45 km/h, a_n,obj=2.5 m/s²)
+      // =====================================================================
+      const BASE_STATE = {
+        L: 157.08,
+        thetaDeg: 120,
+        vKmh: 45,
+        anObj: 2.5
+      };
+
+      const state = {
+        L: BASE_STATE.L,
+        thetaDeg: BASE_STATE.thetaDeg,
+        vKmh: BASE_STATE.vKmh,
+        anObj: BASE_STATE.anObj,
+        progress: 0.22 // Progreso normalizado del vehículo a lo largo del arco [0..1]
+      };
+
+      const canvas = document.getElementById('curveCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let viewMetrics = {
+        width: 760,
+        height: 540,
+        dpr: 1
+      };
+
+      function syncCanvasDimensions() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = canvas.clientWidth;
+        const ch = canvas.clientHeight;
+        const w = (cw && cw > 0 && ch && ch > 0) ? Math.round(cw) : 760;
+        const h = (cw && cw > 0 && ch && ch > 0) ? Math.round(ch) : 540;
+
+        const targetW = Math.round(w * dpr);
+        const targetH = Math.round(h * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        viewMetrics = { width: w, height: h, dpr };
+      }
+
+      // =====================================================================
+      // CÁLCULO GEOMÉTRICO Y DINÁMICO
+      // =====================================================================
+      function computeModel() {
+        const thetaRad = state.thetaDeg * (Math.PI / 180);
+        const R = state.L / thetaRad;
+        const kappa = 1 / R;
+        const vMs = state.vKmh * (1000 / 3600);
+        const Rmin = (vMs * vMs) / state.anObj;
+        const anReal = (vMs * vMs) / R;
+        const omega = vMs / R;
+        const complies = R >= Rmin - 1e-9;
+
+        return { thetaRad, R, kappa, vMs, Rmin, anReal, omega, complies };
+      }
+
+      // =====================================================================
+      // SINCRONIZACIÓN DE CONTROLES, TELEMETRÍA Y RESOLUCIÓN MATEMÁTICA
+      // =====================================================================
+      function syncUI() {
+        const m = computeModel();
+
+        // Controles
+        document.getElementById('lSlider').value = Math.round(state.L);
+        if (document.activeElement !== document.getElementById('lNumberInput')) {
+          document.getElementById('lNumberInput').value = Number(state.L.toFixed(2));
+        }
+        document.getElementById('lSublabel').textContent = `R = ${m.R.toFixed(2)} m`;
+
+        document.getElementById('thetaSlider').value = state.thetaDeg;
+        if (document.activeElement !== document.getElementById('thetaNumberInput')) {
+          document.getElementById('thetaNumberInput').value = state.thetaDeg;
+        }
+        document.getElementById('thetaRadSublabel').textContent = `${m.thetaRad.toFixed(4)} rad`;
+
+        document.getElementById('vSlider').value = state.vKmh;
+        if (document.activeElement !== document.getElementById('vNumberInput')) {
+          document.getElementById('vNumberInput').value = state.vKmh;
+        }
+        document.getElementById('vMsSublabel').textContent = `${m.vMs.toFixed(2)} m/s`;
+
+        document.getElementById('anSlider').value = state.anObj.toFixed(1);
+        if (document.activeElement !== document.getElementById('anNumberInput')) {
+          document.getElementById('anNumberInput').value = state.anObj.toFixed(1);
+        }
+        document.getElementById('anSublabel').textContent = `R_min = ${m.Rmin.toFixed(2)} m`;
+
+        // Telemetría flotante
+        document.getElementById('telR').textContent = `${m.R.toFixed(2)} m`;
+        document.getElementById('telKappa').textContent = `${m.kappa.toFixed(4)} m⁻¹`;
+        document.getElementById('telRmin').textContent = `${m.Rmin.toFixed(2)} m`;
+        document.getElementById('telAn').textContent = `${m.anReal.toFixed(2)} m/s²`;
+
+        const statusEl = document.getElementById('telStatus');
+        if (m.complies) {
+          statusEl.textContent = '✓ CUMPLE (R ≥ R_min)';
+          statusEl.className = 'status-badge status-ok';
+        } else {
+          statusEl.textContent = '⚠ NO CUMPLE (R < R_min)';
+          statusEl.className = 'status-badge status-fail';
+        }
+
+        // Resolución matemática en vivo
+        document.getElementById('step1Text').innerHTML =
+          `θ_rad = ${state.thetaDeg}° × (π / 180°) = <span class="val-blue">${m.thetaRad.toFixed(4)} rad</span>`;
+
+        document.getElementById('step2Text').innerHTML =
+          `R = ${state.L.toFixed(2)} / ${m.thetaRad.toFixed(4)} = <span class="val-emerald">${m.R.toFixed(2)} m</span> &nbsp;|&nbsp; κ = 1 / ${m.R.toFixed(2)} = <span class="val-emerald">${m.kappa.toFixed(4)} m⁻¹</span>`;
+
+        document.getElementById('step3Text').innerHTML =
+          `v = ${state.vKmh} × (1000 / 3600) = <span class="val-blue">${m.vMs.toFixed(2)} m/s</span>`;
+
+        const step4Box = document.getElementById('step4Box');
+        step4Box.className = m.complies ? 'step-box amber-step' : 'step-box red-step';
+
+        const verdictHtml = m.complies
+          ? `<div class="verdict-line" style="color: var(--emerald-bright);">✓ Cumple el criterio: R (${m.R.toFixed(2)} m) ≥ R_min (${m.Rmin.toFixed(2)} m). La curva admite la velocidad sin superar a_n,obj.</div>`
+          : `<div class="verdict-line" style="color: var(--red-bright);">⚠ No cumple: R (${m.R.toFixed(2)} m) &lt; R_min (${m.Rmin.toFixed(2)} m). Se requiere mayor radio de curvatura o menor velocidad.</div>`;
+
+        document.getElementById('step4Text').innerHTML =
+          `R_min = (${m.vMs.toFixed(2)})² / ${state.anObj.toFixed(1)} = <span class="val-amber">${m.Rmin.toFixed(2)} m</span> &nbsp;|&nbsp; a_n = v² / R = <span class="${m.complies ? 'val-emerald' : 'val-red'}">${m.anReal.toFixed(2)} m/s²</span>` +
+          verdictHtml;
+      }
+
+      function setL(val) {
+        const num = parseFloat(val);
+        if (Number.isNaN(num)) return;
+        state.L = Math.min(300, Math.max(30, num));
+        syncUI();
+        renderScene();
+      }
+
+      function setTheta(val) {
+        const num = parseFloat(val);
+        if (Number.isNaN(num)) return;
+        state.thetaDeg = Math.min(240, Math.max(30, Math.round(num)));
+        syncUI();
+        renderScene();
+      }
+
+      function setV(val) {
+        const num = parseFloat(val);
+        if (Number.isNaN(num)) return;
+        state.vKmh = Math.min(100, Math.max(15, Math.round(num)));
+        syncUI();
+        renderScene();
+      }
+
+      function setAnObj(val) {
+        const num = parseFloat(val);
+        if (Number.isNaN(num)) return;
+        state.anObj = Math.min(5.0, Math.max(0.5, Math.round(num * 10) / 10));
+        syncUI();
+        renderScene();
+      }
+
+      // =====================================================================
+      // UTILIDADES DE DIBUJO EN CANVAS
+      // =====================================================================
+      function drawLabelPill(x, y, text, borderColor, textColor) {
+        ctx.save();
+        ctx.font = 'bold 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const tw = ctx.measureText(text).width;
+        const pw = tw + 14;
+        const ph = 21;
+
+        ctx.fillStyle = 'rgba(7, 13, 25, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(x - pw / 2, y - ph / 2, pw, ph, 6);
+        ctx.fill();
+
+        if (borderColor) {
+          ctx.strokeStyle = borderColor;
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = textColor || '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      }
+
+      function drawArrow(x1, y1, x2, y2, color, badgeText, badgeOffsetX, badgeOffsetY) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 6) return;
+
+        const angle = Math.atan2(dy, dx);
+        const headSize = Math.min(12, Math.max(8, len * 0.28));
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 9;
+        ctx.lineWidth = 3.1;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - Math.cos(angle) * (headSize * 0.6), y2 - Math.sin(angle) * (headSize * 0.6));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headSize * Math.cos(angle - Math.PI / 6), y2 - headSize * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headSize * Math.cos(angle + Math.PI / 6), y2 - headSize * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        if (badgeText) {
+          drawLabelPill(x2 + badgeOffsetX, y2 + badgeOffsetY, badgeText, color, '#ffffff');
+        }
+      }
+
+      // =====================================================================
+      // RENDERIZADO PRINCIPAL EN PLANTA
+      // =====================================================================
+      function renderScene() {
+        const { width: w, height: h, dpr } = viewMetrics;
+        const m = computeModel();
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // 1. Fondo técnico con cuadrícula sutil
+        ctx.fillStyle = '#09101d';
+        ctx.fillRect(0, 0, w, h);
+
+        const gridStep = 28;
+        ctx.strokeStyle = 'rgba(30, 48, 82, 0.34)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let gx = 0; gx <= w; gx += gridStep) {
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+        }
+        for (let gy = 0; gy <= h; gy += gridStep) {
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+        }
+        ctx.stroke();
+
+        // 2. Geometría de encuadre y autoescala consistente entre R y R_min
+        // El arco se centra en la parte superior (-PI/2)
+        const midAngle = -Math.PI / 2;
+        const startAngle = midAngle - m.thetaRad / 2;
+        const endAngle = midAngle + m.thetaRad / 2;
+
+        // Ajustar el centro O verticalmente según la abertura del ángulo para aprovechar el lienzo
+        const cx = w * 0.48;
+        const cyFactor = state.thetaDeg > 170 ? 0.54 : (state.thetaDeg > 110 ? 0.65 : 0.74);
+        const cy = h * cyFactor;
+
+        const maxAllowedRadius = Math.min(w * 0.31, cy - 68, h - cy + (state.thetaDeg <= 170 ? 120 : -55));
+        const safeMaxPx = Math.max(115, Math.min(185, maxAllowedRadius));
+
+        // Escala métrica común para R y R_min
+        const maxMetricR = Math.max(m.R, m.Rmin, 20);
+        const pxPerMeter = safeMaxPx / maxMetricR;
+
+        const rPx = Math.max(32, m.R * pxPerMeter);
+        const rMinPx = Math.max(24, m.Rmin * pxPerMeter);
+        const roadWidth = Math.max(28, Math.min(44, rPx * 0.28));
+
+        // 3. Sector sombreado del ángulo central θ
+        ctx.save();
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, rPx, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fill();
+
+        // Arco pequeño del ángulo θ cerca del Centro O
+        const angleArcR = Math.min(42, rPx * 0.42);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, angleArcR, startAngle, endAngle);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Radios límite punteados desde el Centro O al inicio y fin del arco
+        const sx = cx + rPx * Math.cos(startAngle);
+        const sy = cy + rPx * Math.sin(startAngle);
+        const ex = cx + rPx * Math.cos(endAngle);
+        const ey = cy + rPx * Math.sin(endAngle);
+
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(sx, sy);
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+        ctx.restore();
+
+        // 5. Arco de referencia del Radio Mínimo R_min (punteado en ámbar)
+        ctx.save();
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.4;
+        ctx.shadowColor = 'rgba(245, 158, 11, 0.55)';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rMinPx, startAngle - 0.08, endAngle + 0.08);
+        ctx.stroke();
+        ctx.restore();
+
+        // 6. Rampa curva elevada (arco de radio R)
+        ctx.save();
+        ctx.lineCap = 'butt';
+
+        // Sombra proyectada
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.lineWidth = roadWidth + 10;
+        ctx.beginPath();
+        ctx.arc(cx + 4, cy + 7, rPx, startAngle, endAngle);
+        ctx.stroke();
+
+        // Barandas / bordes exteriores e interiores
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = roadWidth + 6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rPx, startAngle, endAngle);
+        ctx.stroke();
+
+        // Calzada gris oscura
+        ctx.strokeStyle = '#252f40';
+        ctx.lineWidth = roadWidth;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rPx, startAngle, endAngle);
+        ctx.stroke();
+
+        // Línea divisoria central punteada
+        ctx.setLineDash([10, 10]);
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rPx, startAngle, endAngle);
+        ctx.stroke();
+        ctx.restore();
+
+        // 7. Etiquetas geométricas: L, R, θ y R_min
+        // Etiqueta L sobre la corona superior del arco
+        const lLabelX = cx + (rPx + roadWidth * 0.5 + 18) * Math.cos(midAngle);
+        const lLabelY = cy + (rPx + roadWidth * 0.5 + 18) * Math.sin(midAngle);
+        drawLabelPill(lLabelX, Math.max(24, lLabelY), `L = ${state.L.toFixed(2)} m`, '#10b981', '#34d399');
+
+        // Etiqueta R sobre el radio límite izquierdo
+        const rMidX = (cx + sx) * 0.5;
+        const rMidY = (cy + sy) * 0.5;
+        drawLabelPill(rMidX - 18, rMidY + 8, `R = ${m.R.toFixed(2)} m`, '#94a3b8', '#f8fafc');
+
+        // Etiqueta R_min sobre el extremo derecho del arco ámbar
+        const rMinLabelAngle = endAngle + 0.02;
+        const rMinLx = cx + (rMinPx + 14) * Math.cos(rMinLabelAngle);
+        const rMinLy = cy + (rMinPx + 14) * Math.sin(rMinLabelAngle);
+        drawLabelPill(
+          Math.min(w - 86, Math.max(86, rMinLx + 36)),
+          Math.min(h - 90, Math.max(36, rMinLy)),
+          `R_min = ${m.Rmin.toFixed(2)} m`,
+          '#f59e0b',
+          '#fbbf24'
+        );
+
+        // Etiqueta del ángulo central θ
+        const thetaLx = cx + (angleArcR + 22) * Math.cos(midAngle);
+        const thetaLy = cy + (angleArcR + 22) * Math.sin(midAngle);
+        drawLabelPill(thetaLx, thetaLy, `θ = ${state.thetaDeg}° (${m.thetaRad.toFixed(2)} rad)`, 'rgba(16, 185, 129, 0.7)', '#34d399');
+
+        // 8. Marcador "Centro O"
+        ctx.save();
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = 'bold 12px Inter, system-ui, sans-serif';
+        ctx.fillStyle = '#f87171';
+        ctx.textAlign = 'center';
+        ctx.fillText('Centro O', cx, cy + 20);
+        ctx.restore();
+
+        // 9. Vehículo animado sobre el arco + vectores v y a_n
+        const carAngle = startAngle + state.progress * m.thetaRad;
+        const vx = cx + rPx * Math.cos(carAngle);
+        const vy = cy + rPx * Math.sin(carAngle);
+
+        // Dirección tangencial en sentido horario (de startAngle a endAngle): (-sin, cos)
+        const tx = -Math.sin(carAngle);
+        const ty = Math.cos(carAngle);
+        const headingAngle = Math.atan2(ty, tx);
+
+        // Dirección normal hacia Centro O: (-cos, -sin)
+        const rx = -Math.cos(carAngle);
+        const ry = -Math.sin(carAngle);
+
+        // Dibujar vehículo
+        ctx.save();
+        ctx.translate(vx, vy);
+        ctx.rotate(headingAngle);
+
+        const carLen = 22;
+        const carWid = 12;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.roundRect(-carLen / 2 + 1.5, -carWid / 2 + 2, carLen, carWid, 3.5);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(-carLen / 2, -carWid / 2, carLen, carWid, 3.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Parabrisas / techo
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.roundRect(-carLen * 0.14, -carWid * 0.34, carLen * 0.42, carWid * 0.68, 2);
+        ctx.fill();
+
+        // Faros delanteros
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(carLen / 2 - 2, -carWid * 0.36, 2, carWid * 0.24);
+        ctx.fillRect(carLen / 2 - 2, carWid * 0.12, 2, carWid * 0.24);
+        ctx.restore();
+
+        // Símbolo de ángulo recto de 90° entre v y a_n
+        const sq = 10;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(vx + tx * sq, vy + ty * sq);
+        ctx.lineTo(vx + (tx + rx) * sq, vy + (ty + ry) * sq);
+        ctx.lineTo(vx + rx * sq, vy + ry * sq);
+        ctx.stroke();
+        ctx.restore();
+
+        // Vector Velocidad Tangencial (v) en AZUL
+        const vArrowLen = 42 + ((state.vKmh - 15) / 85) * 42;
+        drawArrow(
+          vx,
+          vy,
+          vx + tx * vArrowLen,
+          vy + ty * vArrowLen,
+          '#3b82f6',
+          `v = ${m.vMs.toFixed(1)} m/s`,
+          tx * 16,
+          ty * 16 - 16
+        );
+
+        // Vector Aceleración Normal (a_n) en ROJO hacia Centro O
+        const anArrowLen = Math.min(rPx * 0.78, 30 + Math.min(m.anReal, 12) * 6.5);
+        drawArrow(
+          vx,
+          vy,
+          vx + rx * anArrowLen,
+          vy + ry * anArrowLen,
+          '#ef4444',
+          `a_n = ${m.anReal.toFixed(2)} m/s²`,
+          rx * 14,
+          ry * 14 + 16
+        );
+
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // BUCLE DE ANIMACIÓN FLUIDA (REQUESTANIMATIONFRAME)
+      // =====================================================================
+      let prevStamp = 0;
+      function tick(stamp) {
+        if (!prevStamp) prevStamp = stamp;
+        const dt = Math.min((stamp - prevStamp) / 1000, 0.05);
+        prevStamp = stamp;
+
+        const m = computeModel();
+        // Velocidad de avance proporcional a vMs / L (con factor visual agradable)
+        const speedFractionPerSec = (m.vMs / state.L) * 2.2;
+        state.progress = (state.progress + speedFractionPerSec * dt) % 1;
+
+        renderScene();
+        requestAnimationFrame(tick);
+      }
+
+      // =====================================================================
+      // EVENTOS DE CONTROLES Y BOTONES SUPERIORES
+      // =====================================================================
+      document.getElementById('lSlider').addEventListener('input', (e) => setL(e.target.value));
+      document.getElementById('lNumberInput').addEventListener('input', (e) => setL(e.target.value));
+      document.getElementById('lNumberInput').addEventListener('blur', syncUI);
+      document.getElementById('lMinusBtn').addEventListener('click', () => setL(state.L - 1));
+      document.getElementById('lPlusBtn').addEventListener('click', () => setL(state.L + 1));
+
+      document.getElementById('thetaSlider').addEventListener('input', (e) => setTheta(e.target.value));
+      document.getElementById('thetaNumberInput').addEventListener('input', (e) => setTheta(e.target.value));
+      document.getElementById('thetaNumberInput').addEventListener('blur', syncUI);
+      document.getElementById('thetaMinusBtn').addEventListener('click', () => setTheta(state.thetaDeg - 1));
+      document.getElementById('thetaPlusBtn').addEventListener('click', () => setTheta(state.thetaDeg + 1));
+
+      document.getElementById('vSlider').addEventListener('input', (e) => setV(e.target.value));
+      document.getElementById('vNumberInput').addEventListener('input', (e) => setV(e.target.value));
+      document.getElementById('vNumberInput').addEventListener('blur', syncUI);
+      document.getElementById('vMinusBtn').addEventListener('click', () => setV(state.vKmh - 1));
+      document.getElementById('vPlusBtn').addEventListener('click', () => setV(state.vKmh + 1));
+
+      document.getElementById('anSlider').addEventListener('input', (e) => setAnObj(e.target.value));
+      document.getElementById('anNumberInput').addEventListener('input', (e) => setAnObj(e.target.value));
+      document.getElementById('anNumberInput').addEventListener('blur', syncUI);
+      document.getElementById('anMinusBtn').addEventListener('click', () => setAnObj(state.anObj - 0.1));
+      document.getElementById('anPlusBtn').addEventListener('click', () => setAnObj(state.anObj + 0.1));
+
+      document.getElementById('btnBaseCase').addEventListener('click', () => {
+        state.L = BASE_STATE.L;
+        state.thetaDeg = BASE_STATE.thetaDeg;
+        state.vKmh = BASE_STATE.vKmh;
+        state.anObj = BASE_STATE.anObj;
+        syncUI();
+        renderScene();
+      });
+
+      document.getElementById('btnExpoMode').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.getElementById('btnDownloadHtml').addEventListener('click', () => {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Simulador_Radio_Curvas_Huangjuewan.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          syncCanvasDimensions();
+          renderScene();
+        });
+        ro.observe(canvas);
+      }
+
+      let loopStarted = false;
+      function startApp() {
+        syncCanvasDimensions();
+        syncUI();
+        renderScene();
+        if (!loopStarted) {
+          loopStarted = true;
+          requestAnimationFrame(tick);
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', startApp);
+      window.addEventListener('load', startApp);
+      startApp();
+    })();
+  </script>
+</body>
+</html>
