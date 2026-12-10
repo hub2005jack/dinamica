@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="es"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMzAwNDA5NjExNDE2ODc4OTA1OSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2RhNzZlODM0ODI2MzY2ZmJfc2ltdWxhZG9yX2h1YW5nanVld2FuLmh0bWwtMTYifSwiZXhwIjoxNzk2ODgyMzMxLCJpYXQiOjE3OTY4Nzg3MzEsImFsZyI6IlJTMjU2In0.NErxPcNSGSOOrg0-bL6zheKsAfgLdLqze7mEJ8Rf3E_LrqxLm1pnbaTCksJlE_qm76y6PaiUQa-FOmdW_1nshq0NNDBOyaWg3vpbZ0aEOno39cH5rC4kiH-MaxFt9bfSb10VHRBFSb46-QPiuQSaMKkCqCTEAKM7ifqs2pdDDc6dZgWmKFj4DUrquGimo7-iV01jz3K5-QF3m6Ii5MKcvopRpWqLmyNSFD_99_0EGDo-1psgEpjJwMHw8Q5MCXyRH30RFXWwaojSFeFmItd2r4uKwQGh1tZhJ636hvISAAaAJy73x0TRvjltYCmIvzo7svH2bbssH2Lxx2EeMIor_A","c_da76e834826366fb_simulador_huangjuewan.html-16")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador Dinámico: Aceleración Centrípeta (a_c) — Huangjuewan</title>
+  <style>
+    :root {
+      --bg-page: #070c17;
+      --bg-card: #0e1626;
+      --bg-card-2: #121c30;
+      --bg-input: #080e1a;
+      --border: #1e2d47;
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --blue: #3b82f6;
+      --blue-bright: #60a5fa;
+      --red: #ef4444;
+      --red-bright: #f87171;
+      --emerald: #10b981;
+      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 20% 0%, #101d36 0%, var(--bg-page) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 22px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      background: rgba(14, 22, 38, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ef4444 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+    }
+
+    .brand-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .top-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      user-select: none;
+    }
+
+    .btn-top-base {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      padding: 9px 14px;
+    }
+
+    .btn-top-base:hover {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+
+    .btn-top-ghost {
+      background: var(--bg-card-2);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+    }
+
+    .btn-top-ghost:hover {
+      background: #1b2944;
+      border-color: #33486e;
+    }
+
+    /* MAIN TWO-COLUMN GRID */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+    }
+
+    /* LEFT VIEWPORT CARD */
+    .viewport-header {
+      padding: 15px 20px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .viewport-title-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .viewport-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-left: 18px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #09101d;
+      line-height: 0;
+    }
+
+    #rampCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 760 / 540;
+    }
+
+    /* Floating Top-Left Legend Card */
+    .floating-legend {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(10, 17, 31, 0.88);
+      border: 1px solid rgba(51, 69, 102, 0.85);
+      border-radius: 12px;
+      padding: 11px 14px;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      line-height: 1.4;
+    }
+
+    .floating-legend-title {
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .legend-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .leg-line-blue {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--blue);
+      box-shadow: 0 0 6px rgba(59, 130, 246, 0.8);
+      flex-shrink: 0;
+    }
+
+    .leg-line-red {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--red);
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.8);
+      flex-shrink: 0;
+    }
+
+    .leg-right-angle {
+      width: 12px;
+      height: 12px;
+      border-left: 2px solid #f8fafc;
+      border-bottom: 2px solid #f8fafc;
+      margin-left: 2px;
+      margin-right: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Floating Bottom-Right Angular Readout */
+    .floating-kinematics {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      background: rgba(10, 17, 31, 0.88);
+      border: 1px solid rgba(51, 69, 102, 0.85);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      line-height: 1.65;
+    }
+
+    .floating-kinematics strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* RIGHT COLUMN */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-section {
+      padding: 18px 20px;
+    }
+
+    .panel-heading {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .control-group {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 15px;
+      margin-bottom: 14px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .control-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .stepper-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px 6px;
+    }
+
+    .btn-step {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #17243d;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0;
+    }
+
+    .btn-step:hover {
+      background: #24385e;
+      color: #ffffff;
+    }
+
+    .input-number {
+      width: 44px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .input-number::-webkit-outer-spin-button,
+    .input-number::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .input-unit {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      padding-right: 4px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e2d47;
+      outline: none;
+      margin: 4px 0 8px;
+    }
+
+    #vSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+    }
+
+    #rSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.75);
+    }
+
+    .range-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .range-highlight-blue {
+      color: var(--blue-bright);
+      font-weight: 700;
+    }
+
+    /* MATH STEPS */
+    .step-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+
+    .step-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-box.ac-step {
+      border-left-color: var(--red);
+    }
+
+    .step-heading {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+    }
+
+    .step-expr {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .step-expr .val-blue {
+      color: var(--blue-bright);
+      font-weight: 700;
+    }
+
+    .step-expr .val-red {
+      color: var(--red-bright);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8" stroke-dasharray="4 3"></circle>
+            <circle cx="12" cy="12" r="2.2" fill="#ffffff"></circle>
+            <path d="M12 4v8l6 3"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Simulador Dinámico: Aceleración Centrípeta (a_c)</h1>
+          <p class="brand-subtitle">Intercambiador Vial de Huangjuewan · Chongqing, China (Análisis Cinemático)</p>
+        </div>
+      </div>
+
+      <div class="top-buttons">
+        <button id="btnBaseCase" class="btn-top-base" type="button">
+          ↺ Caso Base (36 km/h, r=30m)
+        </button>
+        <button id="btnExpoMode" class="btn-top-ghost" type="button">
+          ⛶ Modo Exposición
+        </button>
+        <button id="btnDownloadHtml" class="btn-top-ghost" type="button">
+          ⬇ Descargar HTML
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-grid">
+      <!-- LEFT CARD: CIRCULAR RAMP VIEWPORT -->
+      <section class="card" aria-label="Vista en Planta de Rampa Curva">
+        <div class="viewport-header">
+          <div class="viewport-title-row">
+            <span class="live-dot"></span>
+            <span>Vista en Planta - Rampa Curva Elevada (Intercambiador Huangjuewan)</span>
+          </div>
+          <p class="viewport-sub">MCU: Rapidez constante, dirección variable</p>
+        </div>
+
+        <div id="canvasContainer" class="canvas-wrap">
+          <canvas id="rampCanvas" width="1109" height="788"></canvas>
+
+          <!-- Top-Left Legend Card -->
+          <div class="floating-legend">
+            <div class="floating-legend-title">VECTORES EN MOVIMIENTO</div>
+            <div class="legend-row">
+              <span class="leg-line-blue"></span>
+              <span>Velocidad tangencial (v)</span>
+            </div>
+            <div class="legend-row">
+              <span class="leg-line-red"></span>
+              <span>Aceleración centrípeta (a_c)</span>
+            </div>
+            <div class="legend-row">
+              <span class="leg-right-angle"></span>
+              <span>Ángulo 90° (v ⊥ a_c)</span>
+            </div>
+          </div>
+
+          <!-- Bottom-Right Angular Kinematics Readout -->
+          <div class="floating-kinematics">
+            <div>Posición angular θ: <strong id="thetaReadout">184°</strong></div>
+            <div>Velocidad angular ω: <strong id="omegaReadout">0.33 rad/s</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT STACK: INPUT PARAMETERS + LIVE MATH -->
+      <aside class="right-stack">
+        <!-- Input Parameters Card -->
+        <section class="card panel-section" aria-label="Parámetros Cinemáticos de Entrada">
+          <h2 class="panel-heading">Parámetros Cinemáticos de Entrada</h2>
+
+          <!-- Velocity Control -->
+          <div class="control-group">
+            <div class="control-header">
+              <label for="vNumberInput" class="control-label">Velocidad del vehículo (v)</label>
+              <div class="stepper-box">
+                <button id="vMinusBtn" class="btn-step" type="button" aria-label="Disminuir velocidad">-</button>
+                <input id="vNumberInput" class="input-number" type="number" min="10" max="100" step="1" value="36">
+                <span class="input-unit">km/h</span>
+                <button id="vPlusBtn" class="btn-step" type="button" aria-label="Aumentar velocidad">+</button>
+              </div>
+            </div>
+            <input id="vSlider" type="range" min="10" max="100" step="1" value="36">
+            <div class="range-meta">
+              <span>10 km/h (2.78 m/s)</span>
+              <span id="vMsSublabel" class="range-highlight-blue">10.00 m/s</span>
+              <span>100 km/h</span>
+            </div>
+          </div>
+
+          <!-- Radius Control -->
+          <div class="control-group">
+            <div class="control-header">
+              <label for="rNumberInput" class="control-label">Radio de curvatura (r)</label>
+              <div class="stepper-box">
+                <button id="rMinusBtn" class="btn-step" type="button" aria-label="Disminuir radio">-</button>
+                <input id="rNumberInput" class="input-number" type="number" min="15" max="80" step="1" value="30">
+                <span class="input-unit">m</span>
+                <button id="rPlusBtn" class="btn-step" type="button" aria-label="Aumentar radio">+</button>
+              </div>
+            </div>
+            <input id="rSlider" type="range" min="15" max="80" step="1" value="30">
+            <div class="range-meta">
+              <span>15 m (Cerrada)</span>
+              <span>Base: 30 m</span>
+              <span>80 m (Amplia)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Math Resolution Card -->
+        <section class="card panel-section" aria-label="Resolución Matemática en Vivo">
+          <h2 class="panel-heading">Resolución Matemática en Vivo</h2>
+
+          <div class="step-box">
+            <div class="step-heading">Paso 1: Conversión de unidades (km/h → m/s)</div>
+            <div id="step1Text" class="step-expr">v = 36 × (1000 / 3600) = <span class="val-blue">10.00 m/s</span></div>
+          </div>
+
+          <div class="step-box ac-step">
+            <div class="step-heading">Paso 2: Cálculo de Aceleración Centrípeta (a_c = v² / r)</div>
+            <div id="step2Text" class="step-expr">a_c = (10.00)² / 30 = 100.00 / 30 = <span class="val-red">3.33 m/s²</span></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // ESTADO CINEMÁTICO (SOLO VELOCIDAD v Y RADIO r -> ACELERACIÓN a_c)
+      // =====================================================================
+      const state = {
+        vKmh: 36,     // 10 .. 100 km/h
+        rMeters: 30,  // 15 .. 80 m
+        theta: 0.05   // posición angular en radianes
+      };
+
+      const canvas = document.getElementById('rampCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // Dimensiones lógicas seguras (nunca colapsan a 0)
+      let viewMetrics = {
+        width: 760,
+        height: 540,
+        dpr: 1
+      };
+
+      function syncCanvasDimensions() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = canvas.clientWidth;
+        const ch = canvas.clientHeight;
+        const w = (cw && cw > 0 && ch && ch > 0) ? Math.round(cw) : 760;
+        const h = (cw && cw > 0 && ch && ch > 0) ? Math.round(ch) : 540;
+
+        const targetW = Math.round(w * dpr);
+        const targetH = Math.round(h * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        viewMetrics = { width: w, height: h, dpr };
+      }
+
+      function computeKinematics() {
+        const vMs = state.vKmh * (1000 / 3600);
+        const ac = (vMs * vMs) / state.rMeters;
+        const omega = vMs / state.rMeters;
+        return { vMs, ac, omega };
+      }
+
+      // =====================================================================
+      // ACTUALIZACIÓN DE CONTROLES Y PASOS MATEMÁTICOS
+      // =====================================================================
+      function syncControlsAndMath() {
+        const { vMs, ac, omega } = computeKinematics();
+
+        document.getElementById('vSlider').value = state.vKmh;
+        if (document.activeElement !== document.getElementById('vNumberInput')) {
+          document.getElementById('vNumberInput').value = state.vKmh;
+        }
+        document.getElementById('vMsSublabel').textContent = `${vMs.toFixed(2)} m/s`;
+
+        document.getElementById('rSlider').value = state.rMeters;
+        if (document.activeElement !== document.getElementById('rNumberInput')) {
+          document.getElementById('rNumberInput').value = state.rMeters;
+        }
+
+        document.getElementById('omegaReadout').textContent = `${omega.toFixed(2)} rad/s`;
+
+        document.getElementById('step1Text').innerHTML =
+          `v = ${state.vKmh} × (1000 / 3600) = <span class="val-blue">${vMs.toFixed(2)} m/s</span>`;
+
+        document.getElementById('step2Text').innerHTML =
+          `a_c = (${vMs.toFixed(2)})² / ${state.rMeters} = ${(vMs * vMs).toFixed(2)} / ${state.rMeters} = <span class="val-red">${ac.toFixed(2)} m/s²</span>`;
+      }
+
+      function setVKmh(value) {
+        const num = Number(value);
+        if (Number.isNaN(num)) return;
+        state.vKmh = Math.min(100, Math.max(10, Math.round(num)));
+        syncControlsAndMath();
+        renderScene();
+      }
+
+      function setRMeters(value) {
+        const num = Number(value);
+        if (Number.isNaN(num)) return;
+        state.rMeters = Math.min(80, Math.max(15, Math.round(num)));
+        syncControlsAndMath();
+        renderScene();
+      }
+
+      // =====================================================================
+      // DIBUJO DE FLECHAS VECTORIALES CON ETIQUETA INFORMATIVA
+      // =====================================================================
+      function drawArrow(x1, y1, x2, y2, color, badgeText, badgeOffsetX, badgeOffsetY) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 6) return;
+
+        const angle = Math.atan2(dy, dx);
+        const headSize = Math.min(12, Math.max(8, len * 0.28));
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 9;
+        ctx.lineWidth = 3.2;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - Math.cos(angle) * (headSize * 0.6), y2 - Math.sin(angle) * (headSize * 0.6));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headSize * Math.cos(angle - Math.PI / 6), y2 - headSize * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headSize * Math.cos(angle + Math.PI / 6), y2 - headSize * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (badgeText) {
+          ctx.shadowBlur = 0;
+          ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          const textW = ctx.measureText(badgeText).width;
+          const bx = x2 + badgeOffsetX;
+          const by = y2 + badgeOffsetY;
+
+          ctx.fillStyle = 'rgba(7, 13, 25, 0.94)';
+          ctx.beginPath();
+          ctx.roundRect(bx - textW / 2 - 7, by - 11, textW + 14, 22, 6);
+          ctx.fill();
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badgeText, bx, by);
+        }
+
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // RENDERIZADO EN PLANTA DE LA RAMPA CURVA Y VECTORES
+      // =====================================================================
+      function renderScene() {
+        const { width: w, height: h, dpr } = viewMetrics;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // Fondo oscuro con cuadrícula sutil
+        ctx.fillStyle = '#09101d';
+        ctx.fillRect(0, 0, w, h);
+
+        const gridStep = 28;
+        ctx.strokeStyle = 'rgba(30, 48, 82, 0.34)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let gx = 0; gx <= w; gx += gridStep) {
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+        }
+        for (let gy = 0; gy <= h; gy += gridStep) {
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+        }
+        ctx.stroke();
+
+        // Centro O desplazado ligeramente a la izquierda para dar espacio a la leyenda y panel
+        const cx = w * 0.44;
+        const cy = h * 0.54;
+
+        // Radio visual proporcional a rMeters (15m .. 80m -> 88px .. 166px)
+        const maxTrackRadius = Math.min(w * 0.24, h * 0.31);
+        const minTrackRadius = Math.min(w * 0.12, h * 0.16);
+        const trackRadius = minTrackRadius + ((state.rMeters - 15) / 65) * (maxTrackRadius - minTrackRadius);
+        const roadWidth = Math.max(38, Math.min(54, trackRadius * 0.34));
+
+        // Sombra de rampa elevada
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.lineWidth = roadWidth + 10;
+        ctx.beginPath();
+        ctx.arc(cx + 4, cy + 7, trackRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Bordes / barandas exteriores e interiores de la rampa
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = roadWidth + 6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, trackRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Calzada gris oscura
+        ctx.strokeStyle = '#252f40';
+        ctx.lineWidth = roadWidth;
+        ctx.beginPath();
+        ctx.arc(cx, cy, trackRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Línea divisoria central punteada blanca
+        ctx.save();
+        ctx.setLineDash([10, 10]);
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, trackRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Posición del vehículo sobre el anillo
+        const vx = cx + trackRadius * Math.cos(state.theta);
+        const vy = cy + trackRadius * Math.sin(state.theta);
+
+        // Dirección tangencial (sentido antihorario: -sin(theta), cos(theta))
+        const tx = -Math.sin(state.theta);
+        const ty = Math.cos(state.theta);
+        const headingAngle = Math.atan2(ty, tx);
+
+        // Dirección radial hacia el Centro O: (-cos(theta), -sin(theta))
+        const rx = -Math.cos(state.theta);
+        const ry = -Math.sin(state.theta);
+
+        // Línea punteada de radio hasta Centro O
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(vx, vy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Etiqueta de radio "r = 30 m" sobre el tramo radial
+        const midRx = (cx + vx) * 0.5;
+        const midRy = (cy + vy) * 0.5;
+        const rLabel = `r = ${state.rMeters} m`;
+        ctx.save();
+        ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const rw = ctx.measureText(rLabel).width;
+        ctx.fillStyle = 'rgba(9, 16, 29, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(midRx - rw / 2 - 6, midRy - 18, rw + 12, 18, 5);
+        ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(rLabel, midRx, midRy - 9);
+        ctx.restore();
+
+        // Marcador "Centro O"
+        ctx.save();
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = 'bold 12px Inter, system-ui, sans-serif';
+        ctx.fillStyle = '#f87171';
+        ctx.textAlign = 'center';
+        ctx.fillText('Centro O', cx, cy + 20);
+        ctx.restore();
+
+        // Dibujar vehículo en la rampa
+        ctx.save();
+        ctx.translate(vx, vy);
+        ctx.rotate(headingAngle);
+
+        const carLen = 24;
+        const carWid = 13;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.roundRect(-carLen / 2 + 1.5, -carWid / 2 + 2, carLen, carWid, 3.5);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(-carLen / 2, -carWid / 2, carLen, carWid, 3.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Parabrisas / techo
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.roundRect(-carLen * 0.14, -carWid * 0.34, carLen * 0.42, carWid * 0.68, 2);
+        ctx.fill();
+
+        // Faros delanteros
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(carLen / 2 - 2, -carWid * 0.36, 2, carWid * 0.24);
+        ctx.fillRect(carLen / 2 - 2, carWid * 0.12, 2, carWid * 0.24);
+        ctx.restore();
+
+        // Símbolo de ángulo recto de 90° entre vector tangencial (azul) y radial (rojo)
+        const sq = 11;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(vx + tx * sq, vy + ty * sq);
+        ctx.lineTo(vx + (tx + rx) * sq, vy + (ty + ry) * sq);
+        ctx.lineTo(vx + rx * sq, vy + ry * sq);
+        ctx.stroke();
+        ctx.restore();
+
+        // Magnitudes cinemáticas actuales
+        const { vMs, ac } = computeKinematics();
+
+        // Vector Velocidad Tangencial (v) en AZUL (#3b82f6)
+        const vArrowLen = 46 + ((state.vKmh - 10) / 90) * 44;
+        drawArrow(
+          vx,
+          vy,
+          vx + tx * vArrowLen,
+          vy + ty * vArrowLen,
+          '#3b82f6',
+          `v = ${vMs.toFixed(1)} m/s`,
+          tx * 16,
+          ty * 16 + 18
+        );
+
+        // Vector Aceleración Centrípeta (a_c) en ROJO (#ef4444) hacia Centro O
+        const acArrowLen = Math.min(trackRadius * 0.82, 34 + Math.min(ac, 18) * 4.5);
+        drawArrow(
+          vx,
+          vy,
+          vx + rx * acArrowLen,
+          vy + ry * acArrowLen,
+          '#ef4444',
+          `a_c = ${ac.toFixed(2)} m/s²`,
+          rx * 12,
+          ry * 12 - 18
+        );
+
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // BUCLE DE ANIMACIÓN CONTINUO (REQUESTANIMATIONFRAME)
+      // =====================================================================
+      let prevStamp = 0;
+      function tick(stamp) {
+        if (!prevStamp) prevStamp = stamp;
+        const dt = Math.min((stamp - prevStamp) / 1000, 0.05);
+        prevStamp = stamp;
+
+        const { omega } = computeKinematics();
+        // Velocidad angular visual escalada con omega para apreciar cambios en vivo
+        state.theta = (state.theta + omega * 1.45 * dt) % (Math.PI * 2);
+
+        const deg = Math.round(((state.theta * 180) / Math.PI) % 360);
+        document.getElementById('thetaReadout').textContent = `${deg}°`;
+
+        renderScene();
+        requestAnimationFrame(tick);
+      }
+
+      // =====================================================================
+      // EVENTOS DE CONTROLES Y BOTONES SUPERIORES
+      // =====================================================================
+      document.getElementById('vSlider').addEventListener('input', (e) => setVKmh(e.target.value));
+      document.getElementById('vNumberInput').addEventListener('input', (e) => setVKmh(e.target.value));
+      document.getElementById('vNumberInput').addEventListener('blur', syncControlsAndMath);
+      document.getElementById('vMinusBtn').addEventListener('click', () => setVKmh(state.vKmh - 1));
+      document.getElementById('vPlusBtn').addEventListener('click', () => setVKmh(state.vKmh + 1));
+
+      document.getElementById('rSlider').addEventListener('input', (e) => setRMeters(e.target.value));
+      document.getElementById('rNumberInput').addEventListener('input', (e) => setRMeters(e.target.value));
+      document.getElementById('rNumberInput').addEventListener('blur', syncControlsAndMath);
+      document.getElementById('rMinusBtn').addEventListener('click', () => setRMeters(state.rMeters - 1));
+      document.getElementById('rPlusBtn').addEventListener('click', () => setRMeters(state.rMeters + 1));
+
+      document.getElementById('btnBaseCase').addEventListener('click', () => {
+        state.vKmh = 36;
+        state.rMeters = 30;
+        syncControlsAndMath();
+        renderScene();
+      });
+
+      document.getElementById('btnExpoMode').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.getElementById('btnDownloadHtml').addEventListener('click', () => {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Simulador_Aceleracion_Centripeta_Huangjuewan.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          syncCanvasDimensions();
+          renderScene();
+        });
+        ro.observe(canvas);
+      }
+
+      let loopStarted = false;
+      function startApp() {
+        syncCanvasDimensions();
+        syncControlsAndMath();
+        renderScene();
+        if (!loopStarted) {
+          loopStarted = true;
+          requestAnimationFrame(tick);
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', startApp);
+      window.addEventListener('load', startApp);
+      startApp();
+    })();
+  </script>
+
+</body></html>
