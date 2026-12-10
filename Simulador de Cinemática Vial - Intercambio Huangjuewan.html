@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Cinemática Vial · Intercambio Huangjuewan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #1e293b;
+      height: 18px;
+      width: 18px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background-color: #2563eb;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-moz-range-thumb {
+      background-color: #1e293b;
+      height: 18px;
+      width: 18px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+    }
+    .sim-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Encabezado Superior -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-400/30">
+              Laboratorio de Cinemática Vial
+            </span>
+            <span class="hidden sm:inline-block text-xs text-slate-400 font-mono">Maqueta Física 100 × 80 cm · Escala 1:400</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white mt-0.5">
+            Intercambio Vial de Huangjuewan · Simulación Realista de Maqueta
+          </h1>
+        </div>
+      </div>
+
+      <!-- Selector de Temas (Tabs) -->
+      <nav class="grid grid-cols-3 gap-1.5 bg-slate-800/90 p-1 rounded-xl border border-slate-700/80" aria-label="Temas de estudio">
+        <button id="tab-18" onclick="switchTab(18)" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-left sm:text-center flex flex-col sm:flex-row items-center justify-center gap-1.5 bg-blue-600 text-white shadow">
+          <span class="font-mono text-[11px] opacity-85">18)</span>
+          <span class="truncate">Curvatura (n-t)</span>
+        </button>
+        <button id="tab-19" onclick="switchTab(19)" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-left sm:text-center flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-700/60">
+          <span class="font-mono text-[11px] opacity-85">19)</span>
+          <span class="truncate">Variación de v</span>
+        </button>
+        <button id="tab-20" onclick="switchTab(20)" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-left sm:text-center flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-700/60">
+          <span class="font-mono text-[11px] opacity-85">20)</span>
+          <span class="truncate">Frecuencia Juntas</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Notificación tipo Toast -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toast-msg" class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700"></div>
+  </div>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Tarjeta de Enunciado y Controles Globales de Simulación -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1.5 max-w-3xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="badge-topic" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+            Tema 18 · Coordenadas Normal-Tangencial
+          </span>
+          <span id="badge-scale" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-slate-100 text-slate-700 border border-slate-200">
+            Escala maqueta: 1 cm = 4,00 m
+          </span>
+        </div>
+        <h2 id="topic-title" class="text-lg sm:text-xl font-extrabold text-slate-900">
+          Radio de curvatura en coordenadas normal-tangencial
+        </h2>
+        <p id="topic-statement" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          En un ramal curvo del modelo de Huangjuewan, un automóvil circula a 40 km/h. En ese instante, su aceleración normal es de 2 m/s² y su aceleración tangencial es de +1 m/s². ¿Cuál es el radio de la trayectoria y hacia dónde apunta la aceleración resultante?
+        </p>
+      </div>
+
+      <!-- Controles globales de reproducción -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0 bg-slate-50 p-2 rounded-xl border border-slate-200">
+        <button id="btn-play" onclick="togglePlay()" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-sm flex items-center gap-2 shadow-sm transition">
+          <svg id="icon-play" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+          <svg id="icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+          <span id="label-play">Pausar</span>
+        </button>
+
+        <!-- Selector de velocidad de reproducción / cámara lenta -->
+        <div class="flex items-center bg-white border border-slate-300 rounded-lg p-0.5 text-xs font-mono" title="Velocidad de simulación (cámara lenta)">
+          <button onclick="setTimeScale(0.25)" id="spd-0.25" class="spd-btn px-2 py-1.5 rounded-md font-bold text-slate-600 hover:bg-slate-100 transition">0.25x</button>
+          <button onclick="setTimeScale(0.5)" id="spd-0.5" class="spd-btn px-2 py-1.5 rounded-md font-bold text-slate-600 hover:bg-slate-100 transition">0.5x</button>
+          <button onclick="setTimeScale(1)" id="spd-1" class="spd-btn px-2 py-1.5 rounded-md font-bold bg-slate-900 text-white transition">1x</button>
+        </div>
+
+        <button onclick="resetSimulationState()" class="px-3.5 py-2.5 rounded-lg bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-700 border border-slate-300 font-semibold text-sm flex items-center gap-1.5 transition" title="Reiniciar movimiento del vehículo al punto inicial">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Reiniciar</span>
+        </button>
+
+        <button onclick="restoreDefaults()" class="px-3.5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white font-semibold text-sm flex items-center gap-1.5 transition" title="Restaurar parámetros originales del documento">
+          <svg class="w-4 h-4 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+          <span>Valores del Documento</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Grid Principal: Lienzo de Simulación + Panel de Variables Editables -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Columna Izquierda (7 cols): Lienzo Interactivo -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Barra superior del lienzo -->
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" id="status-dot"></span>
+              <span id="canvas-header-title" class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-700">
+                Vista Superior · Ramal Curvo Huangjuewan
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="toggleMinimap()" id="btn-minimap" class="text-[11px] font-mono px-2.5 py-1 rounded-md bg-amber-100/90 hover:bg-amber-200 text-amber-900 border border-amber-300 font-semibold transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                <span>Maqueta 3D: ON</span>
+              </button>
+              <!-- Leyenda rápida de vectores -->
+              <div id="canvas-legend" class="flex flex-wrap items-center gap-3 text-xs font-medium">
+                <!-- Se rellena dinámicamente según el tema -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Contenedor responsivo del Canvas -->
+          <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[450px] bg-slate-900 select-none">
+            <canvas id="simCanvas" class="sim-canvas"></canvas>
+          </div>
+
+          <!-- Barra de telemetría instantánea bajo el canvas -->
+          <div id="telemetry-bar" class="px-4 py-2.5 bg-slate-900 text-slate-200 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <div id="telemetry-left" class="flex flex-wrap items-center gap-4"></div>
+            <div id="telemetry-right" class="text-slate-400"></div>
+          </div>
+        </div>
+
+        <!-- Tarjeta de Procedimiento Analítico Paso a Paso -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+              <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              Desarrollo Analítico en Tiempo Real
+            </h3>
+            <span class="text-[11px] font-mono text-slate-500">Se actualiza con tus valores</span>
+          </div>
+          <div id="analytical-steps" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <!-- Pasos matemáticos dinámicos -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna Derecha (5 cols): Controles de Variables y Resultados -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- Panel de Parámetros Editables -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800">
+                Parámetros Modificables
+              </h3>
+              <p class="text-xs text-slate-500">Ajusta los deslizadores o escribe valores exactos</p>
+            </div>
+            <span class="px-2 py-1 rounded-md bg-blue-50 text-blue-700 font-mono text-[11px] font-semibold">
+              Interactivo
+            </span>
+          </div>
+
+          <div id="controls-container" class="space-y-4">
+            <!-- Controles dinámicos para el tema activo -->
+          </div>
+        </div>
+
+        <!-- Panel de Resultados Calculados y Equivalencia en Maqueta -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3.5">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            Resultados y Escala de Maqueta
+          </h3>
+
+          <div id="results-grid" class="grid grid-cols-2 gap-2.5">
+            <!-- Tarjetas de métricas calculadas -->
+          </div>
+
+          <!-- Nota física contextual del documento -->
+          <div id="physics-note" class="p-3 rounded-xl bg-amber-50/90 border border-amber-200/80 text-xs text-amber-950 leading-relaxed">
+            <!-- Nota explicativa -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL Y VALORES POR DEFECTO DE LOS 3 PROBLEMAS DEL DOCUMENTO
+    // =========================================================================
+    const DEFAULTS = {
+      18: {
+        v0_kmh: 40,      // km/h
+        an0: 2.0,        // m/s²
+        at: 1.0,         // m/s²
+        scaleN: 400,     // Escala 1:400 (1 cm = 4 m)
+        simMode: 'instant' // 'instant' (mantiene v0 y an0 constantes para estudiar el instante) | 'dynamic_at' (v evoluciona con at)
+      },
+      19: {
+        vi_kmh: 20,      // km/h
+        vf_kmh: 40,      // km/h
+        L: 78,           // m
+        scaleN: 400      // 1:400
+      },
+      20: {
+        v_kmh: 40,       // km/h
+        d: 8,            // m
+        numIntervals: 5, // 5 intervalos -> J0 a J5 (6 juntas)
+        scaleN: 400      // 1:400
+      }
+    };
+
+    // Copia editable de estado
+    const state = {
+      activeTab: 18,
+      isPlaying: true,
+      timeScale: 1,
+      showMinimap: true,
+      simTime: 0,
+      lastTimestamp: null,
+      params: {
+        18: { ...DEFAULTS[18] },
+        19: { ...DEFAULTS[19] },
+        20: { ...DEFAULTS[20] }
+      },
+      anim18: {
+        angle: -Math.PI * 0.82,
+        currentV: 40 / 3.6,
+        elapsed: 0
+      },
+      anim19: {
+        elapsed: 0,
+        pauseTimer: 0
+      },
+      anim20: {
+        distanceTraveled: 0,
+        elapsed: 0,
+        pulseIntensity: 0,
+        suspensionCompression: 0,
+        suspensionVel: 0,
+        lastJointIndex: -1,
+        waveHistory: []
+      }
+    };
+
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // =========================================================================
+    // GENERADOR DE TEXTURAS PROCEDURALES REALISTAS DE MAQUETA
+    // =========================================================================
+    const textures = {
+      mossPattern: null,
+      asphaltPattern: null,
+      concretePattern: null,
+      mossCanvas: null
+    };
+
+    function initProceduralTextures() {
+      // 1. Textura orgánica de césped/musgo verde oliva y tierra ocre de la maqueta física
+      const mCanvas = document.createElement('canvas');
+      mCanvas.width = 256;
+      mCanvas.height = 256;
+      const mCtx = mCanvas.getContext('2d');
+
+      mCtx.fillStyle = '#5f6f2e';
+      mCtx.fillRect(0, 0, 256, 256);
+
+      const palette = ['#748234', '#4d5b23', '#8c8a3e', '#3e4a1c', '#9a8c46', '#677631'];
+      for (let i = 0; i < 420; i++) {
+        const x = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * 256;
+        const y = ((Math.sin(i * 78.233) * 23421.631) % 1 + 1) % 1 * 256;
+        const r = 6 + (i % 18);
+        mCtx.fillStyle = palette[i % palette.length];
+        mCtx.globalAlpha = 0.22;
+        mCtx.beginPath();
+        mCtx.arc(x, y, r, 0, Math.PI * 2);
+        mCtx.fill();
+      }
+
+      for (let i = 0; i < 2400; i++) {
+        const x = (i * 73) % 256;
+        const y = (i * 137 + Math.floor(i / 256) * 29) % 256;
+        mCtx.fillStyle = i % 3 === 0 ? 'rgba(215, 205, 120, 0.16)' : 'rgba(25, 34, 12, 0.22)';
+        mCtx.fillRect(x, y, 2, 2);
+      }
+
+      mCtx.strokeStyle = 'rgba(30, 36, 14, 0.35)';
+      mCtx.lineWidth = 1.2;
+      mCtx.globalAlpha = 0.45;
+      for (let c = 0; c < 6; c++) {
+        mCtx.beginPath();
+        let cx = (c * 47) % 256;
+        let cy = (c * 83) % 256;
+        mCtx.moveTo(cx, cy);
+        for (let s = 0; s < 5; s++) {
+          cx += Math.cos(c + s * 0.9) * 18;
+          cy += Math.sin(c * 1.3 + s) * 16;
+          mCtx.lineTo(cx, cy);
+        }
+        mCtx.stroke();
+      }
+      mCtx.globalAlpha = 1;
+      textures.mossCanvas = mCanvas;
+      textures.mossPattern = ctx.createPattern(mCanvas, 'repeat');
+
+      // 2. Textura de pavimento asfáltico gris de maqueta
+      const aCanvas = document.createElement('canvas');
+      aCanvas.width = 128;
+      aCanvas.height = 128;
+      const aCtx = aCanvas.getContext('2d');
+      aCtx.fillStyle = '#474c54';
+      aCtx.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 1600; i++) {
+        const x = (i * 53) % 128;
+        const y = (i * 97 + Math.floor(i / 128) * 19) % 128;
+        aCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.16)';
+        aCtx.fillRect(x, y, 1.5, 1.5);
+      }
+      textures.asphaltPattern = ctx.createPattern(aCanvas, 'repeat');
+
+      // 3. Textura de hormigón arquitectónico para vigas y pilares
+      const cCanvas = document.createElement('canvas');
+      cCanvas.width = 128;
+      cCanvas.height = 128;
+      const cCtx = cCanvas.getContext('2d');
+      cCtx.fillStyle = '#9ca3af';
+      cCtx.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 900; i++) {
+        const x = (i * 41) % 128;
+        const y = (i * 89) % 128;
+        cCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(51,65,85,0.10)';
+        cCtx.fillRect(x, y, 2, 2);
+      }
+      textures.concretePattern = ctx.createPattern(cCanvas, 'repeat');
+    }
+
+    // =========================================================================
+    // UTILIDADES DE FORMATO Y UI
+    // =========================================================================
+    function fmt(num, decimals = 2) {
+      if (!isFinite(num) || isNaN(num)) return '—';
+      return num.toLocaleString('es-ES', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-msg');
+      if (!box || !msg) return;
+      msg.textContent = message;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (!wrapper) return { width: 800, height: 420 };
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(300, Math.floor(rect.width * dpr));
+      const targetH = Math.max(260, Math.floor(rect.height * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { width: rect.width, height: rect.height };
+    }
+
+    // =========================================================================
+    // CONTROLES DE REPRODUCCIÓN, VELOCIDAD Y PESTAÑAS (EXPUESTOS EN WINDOW)
+    // =========================================================================
+    window.togglePlay = function togglePlay() {
+      state.isPlaying = !state.isPlaying;
+      updatePlayButtonUI();
+    };
+
+    function updatePlayButtonUI() {
+      const btn = document.getElementById('btn-play');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const label = document.getElementById('label-play');
+      const dot = document.getElementById('status-dot');
+      if (!btn || !iconPlay || !iconPause || !label || !dot) return;
+
+      if (state.isPlaying) {
+        btn.className = 'px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-sm flex items-center gap-2 shadow-sm transition';
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        label.textContent = 'Pausar';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+      } else {
+        btn.className = 'px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm flex items-center gap-2 shadow-sm transition';
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        label.textContent = 'Reanudar';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+      }
+    }
+
+    window.setTimeScale = function setTimeScale(scale) {
+      state.timeScale = scale;
+      [0.25, 0.5, 1].forEach(s => {
+        const btn = document.getElementById(`spd-${s}`);
+        if (!btn) return;
+        if (s === scale) {
+          btn.className = 'spd-btn px-2 py-1.5 rounded-md font-bold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'spd-btn px-2 py-1.5 rounded-md font-bold text-slate-600 hover:bg-slate-100 transition';
+        }
+      });
+      showToast(`Velocidad de simulación: ${scale}x`);
+    };
+
+    window.toggleMinimap = function toggleMinimap() {
+      state.showMinimap = !state.showMinimap;
+      const btn = document.getElementById('btn-minimap');
+      if (btn) {
+        btn.querySelector('span').textContent = state.showMinimap ? 'Maqueta 3D: ON' : 'Maqueta 3D: OFF';
+      }
+    };
+
+    window.resetSimulationState = function resetSimulationState(notify = true) {
+      const p18 = state.params[18];
+      state.anim18 = {
+        angle: -Math.PI * 0.82,
+        currentV: p18.v0_kmh / 3.6,
+        elapsed: 0
+      };
+      state.anim19 = {
+        elapsed: 0,
+        pauseTimer: 0
+      };
+      state.anim20 = {
+        distanceTraveled: 0,
+        elapsed: 0,
+        pulseIntensity: 0,
+        suspensionCompression: 0,
+        suspensionVel: 0,
+        lastJointIndex: -1,
+        waveHistory: []
+      };
+      if (notify) showToast('Animación reiniciada al instante inicial');
+    };
+
+    window.restoreDefaults = function restoreDefaults() {
+      const t = state.activeTab;
+      state.params[t] = { ...DEFAULTS[t] };
+      resetSimulationState(false);
+      renderControls();
+      updateDynamicReadouts();
+      showToast(`Valores originales del Tema ${t} restaurados`);
+    };
+
+    window.switchTab = function switchTab(tabId) {
+      state.activeTab = tabId;
+
+      [18, 19, 20].forEach(id => {
+        const btn = document.getElementById(`tab-${id}`);
+        if (!btn) return;
+        if (id === tabId) {
+          btn.className = 'tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-left sm:text-center flex flex-col sm:flex-row items-center justify-center gap-1.5 bg-blue-600 text-white shadow';
+        } else {
+          btn.className = 'tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-left sm:text-center flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-700/60';
+        }
+      });
+
+      const meta = {
+        18: {
+          badge: 'Tema 18 · Coordenadas Normal-Tangencial',
+          title: 'Radio de curvatura en coordenadas normal-tangencial',
+          statement: 'En un ramal curvo del modelo de Huangjuewan, un automóvil circula a una rapidez v₀ con aceleración normal aₙ y tangencial aₜ. Calcula el radio instantáneo ρ de la trayectoria, la magnitud de la aceleración resultante y su ángulo θ desde la tangente.',
+          canvasTitle: 'Vista Superior · Ramal Curvo Huangjuewan',
+          legend: `
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Velocidad v</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Tangencial aₜ</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>Normal aₙ</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>Resultante a</span>
+          `
+        },
+        19: {
+          badge: 'Tema 19 · Cinemática Rectilínea Uniformemente Variada',
+          title: 'Variación de velocidad en tramo recto de incorporación',
+          statement: 'Un automóvil entra en un tramo recto de incorporación de longitud L a rapidez inicial vᵢ y sale a rapidez final v_f con aceleración tangencial constante. Observa el cambio de velocidad, el tiempo total y las distancias recorridas en cada mitad del tiempo.',
+          canvasTitle: 'Vista Superior · Tramo Recto de Incorporación',
+          legend: `
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Velocidad v(t)</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span>Aceleración aₜ</span>
+          `
+        },
+        20: {
+          badge: 'Tema 20 · Movimiento Periódico y Frecuencia de Paso',
+          title: 'Frecuencia de excitación en juntas de vía elevada',
+          statement: 'Una vía elevada se modela con juntas uniformemente espaciadas cada d metros. Un automóvil circula a rapidez constante v. Calcula el periodo T entre cruces consecutivos y la frecuencia de excitación fₑ en hercios (Hz).',
+          canvasTitle: 'Vista Lateral · Viaducto con Juntas y Osciloscopio',
+          legend: `
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Avance v</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>Excitación vertical</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>Juntas J₀…Jₙ</span>
+          `
+        }
+      }[tabId];
+
+      document.getElementById('badge-topic').textContent = meta.badge;
+      document.getElementById('topic-title').textContent = meta.title;
+      document.getElementById('topic-statement').textContent = meta.statement;
+      document.getElementById('canvas-header-title').textContent = meta.canvasTitle;
+      document.getElementById('canvas-legend').innerHTML = meta.legend;
+
+      resetSimulationState(false);
+      renderControls();
+      updateDynamicReadouts();
+    };
+
+    // =========================================================================
+    // CÁLCULOS FÍSICOS EXACTOS PARA CADA PROBLEMA
+    // =========================================================================
+    function computePhysics18() {
+      const p = state.params[18];
+      const v0 = p.v0_kmh / 3.6; // m/s
+      const an0 = Math.max(0.05, p.an0); // m/s²
+      const at = p.at; // m/s²
+
+      const rho = (v0 * v0) / an0;
+
+      const vNow = p.simMode === 'dynamic_at' ? state.anim18.currentV : v0;
+      const anNow = (vNow * vNow) / rho;
+      const atNow = at;
+
+      const aRes0 = Math.hypot(at, an0);
+      const thetaRad0 = Math.atan2(an0, at);
+      const thetaDeg0 = (thetaRad0 * 180) / Math.PI;
+
+      const aResNow = Math.hypot(atNow, anNow);
+      const thetaRadNow = Math.atan2(anNow, atNow);
+      const thetaDegNow = (thetaRadNow * 180) / Math.PI;
+
+      const metersPerCm = p.scaleN / 100;
+      const rhoMaqueta = rho / metersPerCm;
+
+      return {
+        v0, an0, at, rho,
+        aRes0, thetaDeg0,
+        vNow, anNow, atNow, aResNow, thetaDegNow,
+        metersPerCm, rhoMaqueta
+      };
+    }
+
+    function computePhysics19() {
+      const p = state.params[19];
+      const vi = p.vi_kmh / 3.6; // m/s
+      const vf = p.vf_kmh / 3.6; // m/s
+      const L = Math.max(1, p.L); // m
+
+      const deltaV_ms = vf - vi;
+      const deltaV_kmh = p.vf_kmh - p.vi_kmh;
+
+      const at = (vf * vf - vi * vi) / (2 * L);
+      const vAvg = (vi + vf) / 2;
+      const totalTime = vAvg > 0.001 ? L / vAvg : 0;
+
+      const halfTime = totalTime / 2;
+      const vHalf_ms = vi + at * halfTime;
+      const vHalf_kmh = vHalf_ms * 3.6;
+
+      const L1 = vi * halfTime + 0.5 * at * halfTime * halfTime;
+      const L2 = L - L1;
+
+      const metersPerCm = p.scaleN / 100;
+      const LMaqueta = L / metersPerCm;
+
+      return {
+        vi, vf, L,
+        deltaV_ms, deltaV_kmh,
+        at, vAvg, totalTime,
+        halfTime, vHalf_ms, vHalf_kmh,
+        L1, L2,
+        metersPerCm, LMaqueta
+      };
+    }
+
+    function computePhysics20() {
+      const p = state.params[20];
+      const v = Math.max(0.1, p.v_kmh) / 3.6; // m/s
+      const d = Math.max(0.5, p.d); // m
+      const numIntervals = Math.max(2, Math.round(p.numIntervals));
+      const numJoints = numIntervals + 1;
+
+      const T = d / v;
+      const fe = 1 / T;
+      const deltaS = numIntervals * d;
+      const deltaT = numIntervals * T;
+
+      const metersPerCm = p.scaleN / 100;
+      const dMaqueta = d / metersPerCm;
+
+      return {
+        v, d, numJoints, numIntervals,
+        T, fe, deltaS, deltaT,
+        metersPerCm, dMaqueta
+      };
+    }
+
+    // =========================================================================
+    // GENERACIÓN DE CONTROLES INTERACTIVOS (SLIDERS + INPUTS NUMÉRICOS)
+    // =========================================================================
+    function createControlHTML({ id, label, unit, min, max, step, value }) {
+      return `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="num-${id}" class="text-xs font-semibold text-slate-700">${label}</label>
+            <div class="flex items-center gap-1.5">
+              <input
+                id="num-${id}"
+                type="number"
+                min="${min}"
+                max="${max}"
+                step="${step}"
+                value="${value}"
+                oninput="onParamChange('${id}', this.value)"
+                class="w-20 px-2 py-1 text-right font-mono text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <span class="text-xs font-mono text-slate-500 w-10">${unit}</span>
+            </div>
+          </div>
+          <input
+            id="rng-${id}"
+            type="range"
+            min="${min}"
+            max="${max}"
+            step="${step}"
+            value="${value}"
+            oninput="onParamChange('${id}', this.value)"
+            class="w-full"
+          />
+          <div class="flex justify-between text-[10px] font-mono text-slate-400">
+            <span>${min} ${unit}</span>
+            <span>${max} ${unit}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    window.onParamChange = function onParamChange(key, rawVal) {
+      const val = parseFloat(rawVal);
+      if (isNaN(val)) return;
+      const t = state.activeTab;
+      state.params[t][key] = val;
+
+      const numEl = document.getElementById(`num-${key}`);
+      const rngEl = document.getElementById(`rng-${key}`);
+      if (numEl && document.activeElement !== numEl) numEl.value = val;
+      if (rngEl && document.activeElement !== rngEl) rngEl.value = val;
+
+      if (t === 18 && (key === 'v0_kmh' || key === 'an0')) {
+        state.anim18.currentV = state.params[18].v0_kmh / 3.6;
+        state.anim18.elapsed = 0;
+      }
+
+      if (t === 20 && (key === 'numIntervals' || key === 'd')) {
+        resetSimulationState(false);
+      }
+
+      updateDynamicReadouts();
+    };
+
+    window.setSimMode18 = function setSimMode18(mode) {
+      state.params[18].simMode = mode;
+      state.anim18.currentV = state.params[18].v0_kmh / 3.6;
+      state.anim18.elapsed = 0;
+      renderControls();
+      updateDynamicReadouts();
+    };
+
+    window.swapSpeeds19 = function swapSpeeds19() {
+      const p = state.params[19];
+      const temp = p.vi_kmh;
+      p.vi_kmh = p.vf_kmh;
+      p.vf_kmh = temp;
+      resetSimulationState(false);
+      renderControls();
+      updateDynamicReadouts();
+      showToast('Rapideces de entrada y salida intercambiadas');
+    };
+
+    window.setSpeed20Preset = function setSpeed20Preset(kmh) {
+      state.params[20].v_kmh = kmh;
+      renderControls();
+      updateDynamicReadouts();
+      showToast(`Rapidez ajustada a ${kmh} km/h`);
+    };
+
+    function renderControls() {
+      const t = state.activeTab;
+      const p = state.params[t];
+      const container = document.getElementById('controls-container');
+      if (!container) return;
+
+      if (t === 18) {
+        container.innerHTML = `
+          ${createControlHTML({ id: 'v0_kmh', label: 'Rapidez tangencial inicial (v₀)', unit: 'km/h', min: 10, max: 120, step: 1, value: p.v0_kmh })}
+          ${createControlHTML({ id: 'an0', label: 'Aceleración normal inicial (aₙ)', unit: 'm/s²', min: 0.2, max: 10, step: 0.1, value: p.an0 })}
+          ${createControlHTML({ id: 'at', label: 'Aceleración tangencial (aₜ)', unit: 'm/s²', min: -5, max: 5, step: 0.1, value: p.at })}
+          ${createControlHTML({ id: 'scaleN', label: 'Denominador escala maqueta (1:N)', unit: '1:N', min: 100, max: 1000, step: 50, value: p.scaleN })}
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <span class="text-xs font-semibold text-slate-700 block">Comportamiento temporal en el ramal</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="setSimMode18('instant')" class="px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${p.simMode === 'instant' ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                Instante fijo (v₀, aₙ₀)
+              </button>
+              <button onclick="setSimMode18('dynamic_at')" class="px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${p.simMode === 'dynamic_at' ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                Evolución con aₜ ≠ 0
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (t === 19) {
+        container.innerHTML = `
+          ${createControlHTML({ id: 'vi_kmh', label: 'Rapidez de entrada (vᵢ)', unit: 'km/h', min: 0, max: 120, step: 1, value: p.vi_kmh })}
+          ${createControlHTML({ id: 'vf_kmh', label: 'Rapidez de salida (v_f)', unit: 'km/h', min: 0, max: 120, step: 1, value: p.vf_kmh })}
+          ${createControlHTML({ id: 'L', label: 'Longitud del tramo recto (L)', unit: 'm', min: 15, max: 250, step: 1, value: p.L })}
+          ${createControlHTML({ id: 'scaleN', label: 'Denominador escala maqueta (1:N)', unit: '1:N', min: 100, max: 1000, step: 50, value: p.scaleN })}
+
+          <button onclick="swapSpeeds19()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-semibold text-xs flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+            <span>Intercambiar rapideces (vᵢ ⇄ v_f) para invertir sentido de aₜ</span>
+          </button>
+        `;
+      } else {
+        container.innerHTML = `
+          ${createControlHTML({ id: 'v_kmh', label: 'Rapidez constante (v)', unit: 'km/h', min: 5, max: 120, step: 1, value: p.v_kmh })}
+          ${createControlHTML({ id: 'd', label: 'Separación entre juntas (d)', unit: 'm', min: 2, max: 30, step: 0.5, value: p.d })}
+          ${createControlHTML({ id: 'numIntervals', label: 'Número de intervalos (J₀ a Jₙ)', unit: 'int.', min: 2, max: 9, step: 1, value: p.numIntervals })}
+          ${createControlHTML({ id: 'scaleN', label: 'Denominador escala maqueta (1:N)', unit: '1:N', min: 100, max: 1000, step: 50, value: p.scaleN })}
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="setSpeed20Preset(40)" class="py-2 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-300 transition">
+              Caso base: 40 km/h
+            </button>
+            <button onclick="setSpeed20Preset(20)" class="py-2 px-2.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-900 font-semibold text-xs border border-purple-200 transition">
+              Reducir a 20 km/h
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // ACTUALIZACIÓN DE TARJETAS DE RESULTADOS Y DESARROLLO ANALÍTICO
+    // =========================================================================
+    function metricCard(label, value, subtext = '', highlightClass = 'bg-slate-50 border-slate-200') {
+      return `
+        <div class="p-3 rounded-xl border ${highlightClass}">
+          <div class="text-[11px] font-medium text-slate-500">${label}</div>
+          <div class="text-base sm:text-lg font-extrabold font-mono text-slate-900 mt-0.5">${value}</div>
+          ${subtext ? `<div class="text-[11px] font-mono text-slate-500 mt-0.5">${subtext}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function stepCard(num, title, formula, result) {
+      return `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-slate-800 text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0">${num}</span>
+            <span class="font-bold text-slate-800">${title}</span>
+          </div>
+          <div class="font-mono text-[11px] text-slate-600 bg-white px-2 py-1.5 rounded-lg border border-slate-200 overflow-x-auto">
+            ${formula}
+          </div>
+          <div class="font-mono text-xs font-bold text-blue-700">
+            ${result}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateDynamicReadouts() {
+      const t = state.activeTab;
+      const resultsEl = document.getElementById('results-grid');
+      const stepsEl = document.getElementById('analytical-steps');
+      const noteEl = document.getElementById('physics-note');
+      const scaleBadge = document.getElementById('badge-scale');
+      if (!resultsEl || !stepsEl || !noteEl || !scaleBadge) return;
+
+      if (t === 18) {
+        const r = computePhysics18();
+        scaleBadge.textContent = `Escala 1:${state.params[18].scaleN} (1 cm = ${fmt(r.metersPerCm, 2)} m)`;
+
+        resultsEl.innerHTML = `
+          ${metricCard('Radio de curvatura (ρ)', `${fmt(r.rho, 2)} m`, `Maqueta: ${fmt(r.rhoMaqueta, 2)} cm`, 'bg-blue-50/70 border-blue-200')}
+          ${metricCard('Aceleración resultante', `${fmt(r.aRes0, 2)} m/s²`, `Instantánea: ${fmt(r.aResNow, 2)} m/s²`, 'bg-purple-50/70 border-purple-200')}
+          ${metricCard('Ángulo desde tangente (θ)', `${fmt(r.thetaDeg0, 2)}°`, `arctan(aₙ / aₜ)`, 'bg-slate-50 border-slate-200')}
+          ${metricCard('Rapidez inicial (v₀)', `${fmt(r.v0, 2)} m/s`, `${fmt(state.params[18].v0_kmh, 1)} km/h`, 'bg-slate-50 border-slate-200')}
+        `;
+
+        stepsEl.innerHTML = `
+          ${stepCard(1, 'Convertir rapidez', `v₀ = ${state.params[18].v0_kmh} / 3,6`, `v₀ = ${fmt(r.v0, 2)} m/s`)}
+          ${stepCard(2, 'Despejar radio ρ', `ρ = v₀² / aₙ = ${fmt(r.v0, 2)}² / ${fmt(r.an0, 2)}`, `ρ = ${fmt(r.rho, 2)} m (${fmt(r.rhoMaqueta, 2)} cm)`)}
+          ${stepCard(3, 'Magnitud y ángulo θ', `‖a‖ = √(${fmt(r.at, 2)}² + ${fmt(r.an0, 2)}²)`, `‖a‖ = ${fmt(r.aRes0, 2)} m/s² · θ = ${fmt(r.thetaDeg0, 2)}°`)}
+        `;
+
+        noteEl.innerHTML = `
+          <strong>Interpretación física:</strong> El radio <strong>ρ = ${fmt(r.rho, 2)} m</strong> queda fijado por el instante estudiado. Si activas <em>"Evolución con aₜ ≠ 0"</em>, observarás que al variar la rapidez <em>v</em> se conserva el radio de la curva, pero <strong>aₙ = v²/ρ</strong> cambia dinámicamente.
+        `;
+      } else if (t === 19) {
+        const r = computePhysics19();
+        scaleBadge.textContent = `Escala 1:${state.params[19].scaleN} (1 cm = ${fmt(r.metersPerCm, 2)} m)`;
+
+        const signAt = r.at >= 0 ? '+' : '';
+        const signDv = r.deltaV_ms >= 0 ? '+' : '';
+
+        resultsEl.innerHTML = `
+          ${metricCard('Aceleración tangencial (aₜ)', `${signAt}${fmt(r.at, 3)} m/s²`, r.at >= 0 ? 'Sentido: hacia salida' : 'Sentido: frenado', 'bg-orange-50/70 border-orange-200')}
+          ${metricCard('Tiempo de recorrido (t)', `${fmt(r.totalTime, 2)} s`, `Mitad t/2: ${fmt(r.halfTime, 2)} s`, 'bg-blue-50/70 border-blue-200')}
+          ${metricCard('Variación velocidad (Δv)', `${signDv}${fmt(r.deltaV_ms, 2)} m/s`, `${signDv}${fmt(r.deltaV_kmh, 1)} km/h`, 'bg-slate-50 border-slate-200')}
+          ${metricCard('Distancias en t/2', `${fmt(r.L1, 2)} / ${fmt(r.L2, 2)} m`, `Maqueta L: ${fmt(r.LMaqueta, 2)} cm`, 'bg-slate-50 border-slate-200')}
+        `;
+
+        stepsEl.innerHTML = `
+          ${stepCard(1, 'Cambio de velocidad', `Δv = (${state.params[19].vf_kmh} − ${state.params[19].vi_kmh}) / 3,6`, `Δv = ${signDv}${fmt(r.deltaV_ms, 2)} m/s`)}
+          ${stepCard(2, 'Aceleración sin tiempo', `aₜ = (v_f² − vᵢ²) / (2·${fmt(r.L, 1)})`, `aₜ = ${signAt}${fmt(r.at, 3)} m/s²`)}
+          ${stepCard(3, 'Tiempo y tramos t/2', `t = L / v̄ = ${fmt(r.L, 1)} / ${fmt(r.vAvg, 2)}`, `t = ${fmt(r.totalTime, 2)} s (L₁=${fmt(r.L1, 2)}m, L₂=${fmt(r.L2, 2)}m)`)}
+        `;
+
+        noteEl.innerHTML = `
+          <strong>Comprobación en intervalos iguales:</strong> En la mitad del tiempo (<strong>${fmt(r.halfTime, 2)} s</strong>), el vehículo alcanza <strong>${fmt(r.vHalf_kmh, 1)} km/h</strong>. Recorre <strong>L₁ = ${fmt(r.L1, 2)} m</strong> en la primera mitad y <strong>L₂ = ${fmt(r.L2, 2)} m</strong> en la segunda (suma = ${fmt(r.L, 1)} m).
+        `;
+      } else {
+        const r = computePhysics20();
+        scaleBadge.textContent = `Escala 1:${state.params[20].scaleN} (1 cm = ${fmt(r.metersPerCm, 2)} m)`;
+
+        resultsEl.innerHTML = `
+          ${metricCard('Frecuencia de paso (fₑ)', `${fmt(r.fe, 2)} Hz`, `${fmt(r.fe, 2)} cruces/segundo`, 'bg-purple-50/70 border-purple-200')}
+          ${metricCard('Periodo entre juntas (T)', `${fmt(r.T, 3)} s`, `Cada ${fmt(r.d, 1)} m`, 'bg-blue-50/70 border-blue-200')}
+          ${metricCard(`Tramo J₀ a J${r.numIntervals}`, `${fmt(r.deltaT, 2)} s`, `${r.numIntervals} intervalos = ${fmt(r.deltaS, 1)} m`, 'bg-slate-50 border-slate-200')}
+          ${metricCard('Espaciado en maqueta', `${fmt(r.dMaqueta, 2)} cm`, `Escala 1:${state.params[20].scaleN}`, 'bg-slate-50 border-slate-200')}
+        `;
+
+        stepsEl.innerHTML = `
+          ${stepCard(1, 'Periodo entre juntas', `T = d / v = ${fmt(r.d, 1)} / ${fmt(r.v, 2)}`, `T = ${fmt(r.T, 3)} s`)}
+          ${stepCard(2, 'Frecuencia en hercios', `fₑ = 1 / T = 1 / ${fmt(r.T, 3)}`, `fₑ = ${fmt(r.fe, 2)} Hz`)}
+          ${stepCard(3, `Conteo J₀ a J${r.numIntervals}`, `Δt = ${r.numIntervals} × ${fmt(r.T, 3)} s`, `Δt = ${fmt(r.deltaT, 2)} s (${r.numIntervals} / Δt = ${fmt(r.fe, 2)} Hz)`)}
+        `;
+
+        noteEl.innerHTML = `
+          <strong>Efecto de la rapidez:</strong> La frecuencia de excitación es directamente proporcional a la rapidez (<strong>fₑ = v / d</strong>). Si reduces la rapidez a la mitad manteniendo <em>d = ${fmt(r.d, 1)} m</em>, el periodo se duplica y la frecuencia cae a <strong>${fmt(r.fe / 2, 2)} Hz</strong>.
+        `;
+      }
+    }
+
+    // =========================================================================
+    // PRIMITIVAS GRÁFICAS REALISTAS DEL LIENZO (VECTORES, VEHÍCULOS, MAQUETA)
+    // =========================================================================
+    function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 3, headLen = 11, label = '', labelOffset = { x: 0, y: -12 }) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 3) return;
+
+      const angle = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.65), y2 - Math.sin(angle) * (headLen * 0.65));
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = '700 12px "Inter", sans-serif';
+        const lx = x2 + labelOffset.x;
+        const ly = y2 + labelOffset.y;
+        const metrics = ctx.measureText(label);
+        const padX = 6;
+        const boxW = metrics.width + padX * 2;
+        const boxH = 20;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.beginPath();
+        ctx.roundRect(lx - boxW / 2, ly - boxH / 2, boxW, boxH, 5);
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, lx, ly);
+      }
+      ctx.restore();
+    }
+
+    function drawTopDownCar(ctx, x, y, angleRad, colorBody = '#f1f5f9', headlightIntensity = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angleRad);
+
+      const L = 38;
+      const W = 18;
+
+      if (headlightIntensity > 0) {
+        const beamGrad = ctx.createLinearGradient(L / 2, 0, L / 2 + 65, 0);
+        beamGrad.addColorStop(0, 'rgba(254, 249, 195, 0.42)');
+        beamGrad.addColorStop(1, 'rgba(254, 249, 195, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(L / 2 - 2, -W / 2 + 2);
+        ctx.lineTo(L / 2 + 65, -W / 2 - 14);
+        ctx.lineTo(L / 2 + 65, W / 2 + 14);
+        ctx.lineTo(L / 2 - 2, W / 2 - 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+      ctx.beginPath();
+      ctx.roundRect(-L / 2 + 2.5, -W / 2 + 3.5, L, W, 6);
+      ctx.fill();
+
+      const bodyGrad = ctx.createLinearGradient(0, -W / 2, 0, W / 2);
+      bodyGrad.addColorStop(0, colorBody);
+      bodyGrad.addColorStop(0.5, '#ffffff');
+      bodyGrad.addColorStop(1, colorBody);
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-L / 2, -W / 2, L, W, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = colorBody;
+      ctx.fillRect(3, -W / 2 - 2.2, 3, 2.2);
+      ctx.fillRect(3, W / 2, 3, 2.2);
+
+      const glassGrad = ctx.createLinearGradient(1, -W / 2, 9, W / 2);
+      glassGrad.addColorStop(0, '#0f172a');
+      glassGrad.addColorStop(0.45, '#334155');
+      glassGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = glassGrad;
+      ctx.beginPath();
+      ctx.roundRect(2, -W / 2 + 2.5, 8, W - 5, 2.5);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(-14, -W / 2 + 3, 5.5, W - 6, 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath();
+      ctx.roundRect(-7.5, -W / 2 + 3.5, 8.5, W - 7, 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(L / 2 - 2.5, -W / 2 + 2, 2.5, 3.8);
+      ctx.fillRect(L / 2 - 2.5, W / 2 - 5.8, 2.5, 3.8);
+
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-L / 2, -W / 2 + 2, 2.2, 3.8);
+      ctx.fillRect(-L / 2, W / 2 - 5.8, 2.2, 3.8);
+
+      ctx.restore();
+    }
+
+    function drawMaquetteTerrainBackground(ctx, w, h, variant = 'top') {
+      ctx.save();
+      if (textures.mossPattern) {
+        ctx.fillStyle = textures.mossPattern;
+      } else {
+        ctx.fillStyle = '#5f6f2e';
+      }
+      ctx.fillRect(0, 0, w, h);
+
+      const hill1 = ctx.createRadialGradient(w * 0.18, h * 0.25, 10, w * 0.18, h * 0.25, w * 0.42);
+      hill1.addColorStop(0, 'rgba(182, 178, 86, 0.34)');
+      hill1.addColorStop(0.55, 'rgba(95, 111, 46, 0.05)');
+      hill1.addColorStop(1, 'rgba(20, 28, 10, 0.48)');
+      ctx.fillStyle = hill1;
+      ctx.fillRect(0, 0, w, h);
+
+      const hill2 = ctx.createRadialGradient(w * 0.84, h * 0.32, 15, w * 0.84, h * 0.32, w * 0.38);
+      hill2.addColorStop(0, 'rgba(165, 160, 74, 0.30)');
+      hill2.addColorStop(1, 'rgba(18, 26, 9, 0.45)');
+      ctx.fillStyle = hill2;
+      ctx.fillRect(0, 0, w, h);
+
+      const shrubs = [
+        { x: w * 0.12, y: h * 0.22, r: 16 },
+        { x: w * 0.24, y: h * 0.68, r: 22 },
+        { x: w * 0.29, y: h * 0.64, r: 14 },
+        { x: w * 0.78, y: h * 0.22, r: 19 },
+        { x: w * 0.88, y: h * 0.72, r: 21 },
+        { x: w * 0.16, y: h * 0.82, r: 15 }
+      ];
+      if (variant === 'top') {
+        shrubs.forEach((s, idx) => drawMiniatureShrub(ctx, s.x, s.y, s.r, idx));
+      }
+
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.35, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(10, 15, 6, 0.36)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    function drawMiniatureShrub(ctx, x, y, r, seed = 0) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 22, 8, 0.48)';
+      ctx.beginPath();
+      ctx.arc(x + 4, y + 5, r * 1.02, 0, Math.PI * 2);
+      ctx.fill();
+
+      const greens = ['#2f4719', '#3f5c22', '#52732c', '#253913'];
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2 + seed;
+        const dist = (i === 0) ? 0 : r * 0.42;
+        const cr = r * (i === 0 ? 0.68 : 0.48);
+        ctx.fillStyle = greens[(i + seed) % greens.length];
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(a) * dist, y + Math.sin(a) * dist, cr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawMiniatureLampPost(ctx, x, y, angle = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      const halo = ctx.createRadialGradient(0, 0, 1, 0, 0, 34);
+      halo.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
+      halo.addColorStop(0.28, 'rgba(250, 204, 21, 0.38)');
+      halo.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(angle);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(-1.5, -1.5, 8, 3);
+      ctx.fillStyle = '#fef9c3';
+      ctx.beginPath();
+      ctx.arc(6, 0, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMiniatureSignBoard(ctx, x, y, text, isGreen = false) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+      ctx.fillRect(x - 36, y + 6, 76, 12);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(x - 24, y - 4, 2.5, 14);
+      ctx.fillRect(x + 21.5, y - 4, 2.5, 14);
+
+      ctx.fillStyle = isGreen ? '#15803d' : '#f8fafc';
+      ctx.strokeStyle = isGreen ? '#dcfce7' : '#334155';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x - 38, y - 16, 76, 14, 2.5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isGreen ? '#ffffff' : '#0f172a';
+      ctx.font = 'bold 7.5px "Inter", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y - 9);
+      ctx.restore();
+    }
+
+    function drawHuangjuewanMinimap(ctx, w, h, activeTopic) {
+      if (!state.showMinimap || w < 420) return;
+
+      const mw = 178;
+      const mh = 122;
+      const mx = w - mw - 14;
+      const my = 14;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.55)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(mx - 3, my - 3, mw + 6, mh + 6, 10);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      ctx.beginPath();
+      ctx.roundRect(mx, my, mw, mh, 8);
+      ctx.clip();
+
+      ctx.fillStyle = textures.mossPattern || '#5f6f2e';
+      ctx.fillRect(mx, my, mw, mh);
+
+      const g = ctx.createRadialGradient(mx + mw * 0.5, my + mh * 0.5, 5, mx + mw * 0.5, my + mh * 0.5, mw * 0.65);
+      g.addColorStop(0, 'rgba(180,175,85,0.25)');
+      g.addColorStop(1, 'rgba(15,23,10,0.45)');
+      ctx.fillStyle = g;
+      ctx.fillRect(mx, my, mw, mh);
+
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#475569';
+
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(mx + mw * 0.42, my);
+      ctx.lineTo(mx + mw * 0.60, my + mh);
+      ctx.stroke();
+
+      ctx.lineWidth = 4.2;
+      ctx.strokeStyle = '#64748b';
+      ctx.beginPath();
+      ctx.arc(mx + mw * 0.46, my + mh * 0.28, 17, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(mx + mw * 0.67, my + mh * 0.68, 13, -Math.PI * 0.3, Math.PI * 1.15);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(mx + mw * 0.82, my);
+      ctx.quadraticCurveTo(mx + mw * 0.62, my + mh * 0.45, mx + mw * 0.40, my + mh);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.moveTo(mx, my + mh * 0.36);
+      ctx.quadraticCurveTo(mx + mw * 0.52, my + mh * 0.48, mx + mw, my + mh * 0.68);
+      ctx.stroke();
+
+      const leds = [
+        [0.18, 0.39], [0.35, 0.42], [0.55, 0.48], [0.76, 0.57], [0.89, 0.63], [0.51, 0.22]
+      ];
+      ctx.fillStyle = '#fef08a';
+      leds.forEach(([lx, ly]) => {
+        ctx.beginPath();
+        ctx.arc(mx + mw * lx, my + mh * ly, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      let focus = { x: mx + mw * 0.67, y: my + mh * 0.68, r: 17, label: 'ZONA TEMA 18 · RAMAL CURVO' };
+      if (activeTopic === 19) {
+        focus = { x: mx + mw * 0.74, y: my + mh * 0.56, r: 20, label: 'ZONA TEMA 19 · INCORPORACIÓN' };
+      } else if (activeTopic === 20) {
+        focus = { x: mx + mw * 0.32, y: my + mh * 0.42, r: 20, label: 'ZONA TEMA 20 · VIADUCTO' };
+      }
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(focus.x, focus.y, focus.r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.fillRect(mx, my + mh - 18, mw, 18);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 8.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(focus.label, mx + mw / 2, my + mh - 9);
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // ESCENA 18: RADIO DE CURVATURA EN COORDENADAS NORMAL-TANGENCIAL
+    // =========================================================================
+    function updateAndDraw18(dt, w, h) {
+      const p = state.params[18];
+      const phys = computePhysics18();
+
+      if (state.isPlaying) {
+        state.anim18.elapsed += dt;
+
+        if (p.simMode === 'dynamic_at') {
+          state.anim18.currentV += p.at * dt;
+          if (state.anim18.currentV < 1.5 || state.anim18.currentV > Math.max(45, phys.v0 * 2.8)) {
+            state.anim18.currentV = phys.v0;
+            state.anim18.elapsed = 0;
+          }
+        } else {
+          state.anim18.currentV = phys.v0;
+        }
+
+        const omega = state.anim18.currentV / phys.rho;
+        const visualOmega = Math.max(0.28, Math.min(1.6, omega * 2.4));
+        state.anim18.angle += visualOmega * dt;
+        if (state.anim18.angle > Math.PI * 0.15) {
+          state.anim18.angle = -Math.PI * 0.85;
+          if (p.simMode === 'dynamic_at') {
+            state.anim18.currentV = phys.v0;
+            state.anim18.elapsed = 0;
+          }
+        }
+      }
+
+      const live = computePhysics18();
+
+      drawMaquetteTerrainBackground(ctx, w, h, 'top');
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.38)';
+      ctx.lineWidth = 44;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.12, h * 0.96);
+      ctx.quadraticCurveTo(w * 0.45, h * 0.88, w * 0.95, h * 0.94);
+      ctx.stroke();
+
+      ctx.strokeStyle = textures.asphaltPattern || '#474c54';
+      ctx.lineWidth = 36;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.12, h * 0.93);
+      ctx.quadraticCurveTo(w * 0.45, h * 0.85, w * 0.95, h * 0.91);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([12, 12]);
+      ctx.beginPath();
+      ctx.moveTo(w * 0.12, h * 0.93);
+      ctx.quadraticCurveTo(w * 0.45, h * 0.85, w * 0.95, h * 0.91);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      drawMiniatureSignBoard(ctx, w * 0.22, h * 0.84, 'TRANSVERSAL SUR', false);
+      drawMiniatureSignBoard(ctx, w * 0.62, h * 0.83, 'NORTE', true);
+
+      const cx = w * 0.44;
+      const cy = h * 0.74;
+      const baseR = Math.min(w * 0.35, h * 0.54);
+      const R_px = Math.max(122, Math.min(baseR, 108 + live.rho * 1.12));
+      const roadW = 48;
+
+      const startAng = -Math.PI * 0.92;
+      const endAng = Math.PI * 0.20;
+
+      ctx.save();
+      for (let pa = startAng + 0.25; pa < endAng - 0.15; pa += 0.58) {
+        const px = cx + R_px * Math.cos(pa);
+        const py = cy + R_px * Math.sin(pa);
+        ctx.fillStyle = 'rgba(15, 23, 10, 0.52)';
+        ctx.beginPath();
+        ctx.arc(px + 8, py + 14, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#9ca3af';
+        ctx.beginPath();
+        ctx.arc(px + 3, py + 8, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = 'rgba(15, 23, 10, 0.52)';
+      ctx.lineWidth = roadW + 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cx + 8, cy + 14, R_px, startAng, endAng);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = roadW + 6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_px, startAng, endAng);
+      ctx.stroke();
+
+      ctx.strokeStyle = textures.asphaltPattern || '#474c54';
+      ctx.lineWidth = roadW - 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_px, startAng, endAng);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.72)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_px - roadW / 2 + 4, startAng, endAng);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_px + roadW / 2 - 4, startAng, endAng);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_px, startAng, endAng);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      [-Math.PI * 0.76, -Math.PI * 0.48, -Math.PI * 0.20].forEach(la => {
+        const lx = cx + (R_px + roadW / 2 + 1) * Math.cos(la);
+        const ly = cy + (R_px + roadW / 2 + 1) * Math.sin(la);
+        drawMiniatureLampPost(ctx, lx, ly, la + Math.PI);
+      });
+
+      const ang = state.anim18.angle;
+      const carX = cx + R_px * Math.cos(ang);
+      const carY = cy + R_px * Math.sin(ang);
+
+      const tx = -Math.sin(ang);
+      const ty = Math.cos(ang);
+      const nx = -Math.cos(ang);
+      const ny = -Math.sin(ang);
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(carX, carY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.beginPath();
+      ctx.roundRect(cx - 56, cy + 11, 112, 20, 6);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px "Inter", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Centro de curvatura', cx, cy + 21);
+
+      const midRx = (cx + carX) / 2;
+      const midRy = (cy + carY) / 2;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(midRx - 48, midRy - 11, 96, 22, 6);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`ρ = ${fmt(live.rho, 2)} m`, midRx, midRy);
+      ctx.restore();
+
+      const heading = Math.atan2(ty, tx);
+      drawTopDownCar(ctx, carX, carY, heading, '#e2e8f0', 1);
+
+      const accelScale = 36;
+      const maxVecPx = 155;
+      const rawAtPx = live.atNow * accelScale;
+      const rawAnPx = live.anNow * accelScale;
+      const rawResPx = live.aResNow * accelScale;
+      const clampFactor = rawResPx > maxVecPx ? maxVecPx / rawResPx : 1;
+
+      const atPx = rawAtPx * clampFactor;
+      const anPx = rawAnPx * clampFactor;
+
+      const atEndX = carX + tx * atPx;
+      const atEndY = carY + ty * atPx;
+      const anEndX = carX + nx * anPx;
+      const anEndY = carY + ny * anPx;
+      const resEndX = carX + tx * atPx + nx * anPx;
+      const resEndY = carY + ty * atPx + ny * anPx;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(243, 232, 255, 0.72)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(atEndX, atEndY);
+      ctx.lineTo(resEndX, resEndY);
+      ctx.lineTo(anEndX, anEndY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const angTan = Math.atan2(ty, tx);
+      const angRes = Math.atan2(resEndY - carY, resEndX - carX);
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(carX, carY, 26, angTan, angRes, false);
+      ctx.stroke();
+
+      const midAng = (angTan + angRes) / 2;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.beginPath();
+      ctx.roundRect(carX + Math.cos(midAng) * 44 - 24, carY + Math.sin(midAng) * 44 - 9, 48, 18, 4);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`θ=${fmt(live.thetaDegNow, 1)}°`, carX + Math.cos(midAng) * 44, carY + Math.sin(midAng) * 44);
+      ctx.restore();
+
+      const vLenPx = Math.max(46, Math.min(115, live.vNow * 5.2));
+      const vStartX = carX - nx * 14;
+      const vStartY = carY - ny * 14;
+      drawArrow(
+        ctx,
+        vStartX,
+        vStartY,
+        vStartX + tx * vLenPx,
+        vStartY + ty * vLenPx,
+        '#2563eb',
+        3.6,
+        11,
+        `v = ${fmt(live.vNow * 3.6, 1)} km/h`,
+        { x: -nx * 26, y: -ny * 18 }
+      );
+
+      if (Math.abs(atPx) > 2) {
+        drawArrow(
+          ctx,
+          carX,
+          carY,
+          atEndX,
+          atEndY,
+          '#16a34a',
+          3.4,
+          10,
+          `at = ${live.atNow >= 0 ? '+' : ''}${fmt(live.atNow, 2)}`,
+          { x: tx * 16 - nx * 16, y: ty * 16 - ny * 16 }
+        );
+      }
+
+      drawArrow(
+        ctx,
+        carX,
+        carY,
+        anEndX,
+        anEndY,
+        '#dc2626',
+        3.4,
+        10,
+        `an = ${fmt(live.anNow, 2)}`,
+        { x: nx * 14 - tx * 24, y: ny * 14 - ty * 24 }
+      );
+
+      drawArrow(
+        ctx,
+        carX,
+        carY,
+        resEndX,
+        resEndY,
+        '#9333ea',
+        4.0,
+        12,
+        `a = ${fmt(live.aResNow, 2)} m/s²`,
+        { x: (tx + nx) * 18, y: (ty + ny) * 18 }
+      );
+
+      drawHuangjuewanMinimap(ctx, w, h, 18);
+
+      document.getElementById('telemetry-left').innerHTML = `
+        <span>v = ${fmt(live.vNow, 2)} m/s (${fmt(live.vNow * 3.6, 1)} km/h)</span>
+        <span>ρ = ${fmt(live.rho, 2)} m</span>
+        <span>||a|| = ${fmt(live.aResNow, 2)} m/s²</span>
+      `;
+      document.getElementById('telemetry-right').textContent =
+        p.simMode === 'dynamic_at'
+          ? `t = ${fmt(state.anim18.elapsed, 2)} s · Evolución dinámica con at`
+          : `θ = ${fmt(live.thetaDegNow, 2)}° desde la tangente`;
+    }
+
+    // =========================================================================
+    // ESCENA 19: VARIACIÓN DE VELOCIDAD EN TRAMO RECTO DE INCORPORACIÓN
+    // =========================================================================
+    function updateAndDraw19(dt, w, h) {
+      const phys = computePhysics19();
+      const totalT = phys.totalTime;
+
+      if (state.isPlaying && totalT > 0.01) {
+        if (state.anim19.pauseTimer > 0) {
+          state.anim19.pauseTimer -= dt;
+          if (state.anim19.pauseTimer <= 0) {
+            state.anim19.elapsed = 0;
+          }
+        } else {
+          state.anim19.elapsed += dt;
+          if (state.anim19.elapsed >= totalT) {
+            state.anim19.elapsed = totalT;
+            state.anim19.pauseTimer = 1.1;
+          }
+        }
+      }
+
+      const tNow = Math.min(state.anim19.elapsed, totalT);
+      const sNow = phys.vi * tNow + 0.5 * phys.at * tNow * tNow;
+      const vNow = phys.vi + phys.at * tNow;
+
+      drawMaquetteTerrainBackground(ctx, w, h, 'top');
+
+      const marginX = Math.max(54, w * 0.085);
+      const trackW = w - marginX * 2;
+      const roadY = h * 0.50;
+      const roadH = 58;
+
+      const ratioL1 = phys.L > 0 ? phys.L1 / phys.L : 0.5;
+      const xStart = marginX;
+      const xMid = marginX + trackW * ratioL1;
+      const xEnd = marginX + trackW;
+      const xCar = marginX + trackW * (phys.L > 0 ? Math.min(1, Math.max(0, sNow / phys.L)) : 0);
+
+      ctx.save();
+      for (let px = xStart + 24; px <= xEnd - 20; px += 95) {
+        ctx.fillStyle = 'rgba(15, 23, 10, 0.5)';
+        ctx.beginPath();
+        ctx.arc(px + 6, roadY + roadH / 2 + 16, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#9ca3af';
+        ctx.fillRect(px - 5, roadY + roadH / 2, 10, 14);
+      }
+
+      ctx.fillStyle = 'rgba(15, 23, 10, 0.52)';
+      ctx.beginPath();
+      ctx.roundRect(xStart - 24, roadY - roadH / 2 + 12, trackW + 48, roadH + 4, 8);
+      ctx.fill();
+
+      ctx.fillStyle = textures.concretePattern || '#cbd5e1';
+      ctx.beginPath();
+      ctx.roundRect(xStart - 26, roadY - roadH / 2 - 4, trackW + 52, roadH + 8, 8);
+      ctx.fill();
+
+      ctx.fillStyle = textures.asphaltPattern || '#474c54';
+      ctx.beginPath();
+      ctx.roundRect(xStart - 24, roadY - roadH / 2, trackW + 48, roadH, 6);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.8)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(xStart - 20, roadY - roadH / 2 + 5);
+      ctx.lineTo(xEnd + 20, roadY - roadH / 2 + 5);
+      ctx.moveTo(xStart - 20, roadY + roadH / 2 - 5);
+      ctx.lineTo(xEnd + 20, roadY + roadH / 2 - 5);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.68)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([14, 12]);
+      ctx.beginPath();
+      ctx.moveTo(xStart - 16, roadY);
+      ctx.lineTo(xEnd + 16, roadY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      [xStart, xMid, xEnd].forEach(lx => {
+        drawMiniatureLampPost(ctx, lx, roadY - roadH / 2 - 2, Math.PI / 2);
+      });
+
+      [xStart, xMid, xEnd].forEach(gx => {
+        if (Math.abs(xCar - gx) > 28) {
+          ctx.save();
+          ctx.globalAlpha = 0.28;
+          drawTopDownCar(ctx, gx, roadY, 0, '#f59e0b', 0);
+          ctx.restore();
+        }
+      });
+
+      const milestones = [
+        { x: xStart, timeLabel: '0,00 s', speedLabel: `${fmt(state.params[19].vi_kmh, 0)} km/h`, color: '#38bdf8' },
+        { x: xMid, timeLabel: `${fmt(phys.halfTime, 2)} s (t/2)`, speedLabel: `${fmt(phys.vHalf_kmh, 1)} km/h`, color: '#fde047' },
+        { x: xEnd, timeLabel: `${fmt(phys.totalTime, 2)} s`, speedLabel: `${fmt(state.params[19].vf_kmh, 0)} km/h`, color: '#4ade80' }
+      ];
+
+      milestones.forEach(m => {
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(m.x, roadY - roadH / 2 - 18);
+        ctx.lineTo(m.x, roadY + roadH / 2 + 22);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(m.x - 46, roadY - roadH / 2 - 56, 92, 34, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(m.timeLabel, m.x, roadY - roadH / 2 - 42);
+
+        ctx.fillStyle = m.color;
+        ctx.font = 'bold 11px "Inter", sans-serif';
+        ctx.fillText(m.speedLabel, m.x, roadY - roadH / 2 - 28);
+      });
+
+      const dimY = roadY + roadH / 2 + 30;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+      ctx.beginPath();
+      ctx.roundRect(xStart - 12, dimY - 10, trackW + 24, 56, 8);
+      ctx.fill();
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.6;
+
+      ctx.beginPath();
+      ctx.moveTo(xStart, dimY - 5);
+      ctx.lineTo(xStart, dimY + 5);
+      ctx.moveTo(xStart, dimY);
+      ctx.lineTo(xMid, dimY);
+      ctx.moveTo(xMid, dimY - 5);
+      ctx.lineTo(xMid, dimY + 5);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`L₁ = ${fmt(phys.L1, 2)} m`, (xStart + xMid) / 2, dimY + 15);
+
+      ctx.beginPath();
+      ctx.moveTo(xMid, dimY);
+      ctx.lineTo(xEnd, dimY);
+      ctx.moveTo(xEnd, dimY - 5);
+      ctx.lineTo(xEnd, dimY + 5);
+      ctx.stroke();
+      ctx.fillText(`L₂ = ${fmt(phys.L2, 2)} m`, (xMid + xEnd) / 2, dimY + 15);
+
+      const totalDimY = dimY + 33;
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(`Longitud total L = ${fmt(phys.L, 1)} m  ·  Maqueta (1:${state.params[19].scaleN}): ${fmt(phys.LMaqueta, 2)} cm`, (xStart + xEnd) / 2, totalDimY);
+      ctx.restore();
+
+      drawTopDownCar(ctx, xCar, roadY, 0, '#f59e0b', 1);
+
+      const maxV = Math.max(phys.vi, phys.vf, 1);
+      const vLen = 18 + (vNow / maxV) * 85;
+      if (vNow > 0.05) {
+        drawArrow(
+          ctx,
+          xCar + 22,
+          roadY,
+          xCar + 22 + vLen,
+          roadY,
+          '#2563eb',
+          3.6,
+          11,
+          `v = ${fmt(vNow * 3.6, 1)} km/h`,
+          { x: 0, y: -18 }
+        );
+      }
+
+      if (Math.abs(phys.at) > 0.001) {
+        const dir = phys.at >= 0 ? 1 : -1;
+        const aLen = Math.max(36, Math.min(95, Math.abs(phys.at) * 55));
+        drawArrow(
+          ctx,
+          xCar,
+          roadY + 16,
+          xCar + dir * aLen,
+          roadY + 16,
+          '#ea580c',
+          3.2,
+          10,
+          `at = ${phys.at >= 0 ? '+' : ''}${fmt(phys.at, 3)} m/s²`,
+          { x: dir * 10, y: 16 }
+        );
+      }
+
+      drawHuangjuewanMinimap(ctx, w, h, 19);
+
+      document.getElementById('telemetry-left').innerHTML = `
+        <span>t = ${fmt(tNow, 2)} / ${fmt(totalT, 2)} s</span>
+        <span>s = ${fmt(sNow, 2)} / ${fmt(phys.L, 1)} m</span>
+        <span>v(t) = ${fmt(vNow * 3.6, 1)} km/h</span>
+      `;
+      document.getElementById('telemetry-right').textContent =
+        phys.at > 0.001 ? 'Acelerando hacia la salida' : (phys.at < -0.001 ? 'Frenando hacia la salida' : 'Rapidez constante (at = 0)');
+    }
+
+    // =========================================================================
+    // ESCENA 20: FRECUENCIA DE EXCITACIÓN EN JUNTAS DE VÍA ELEVADA
+    // =========================================================================
+    function updateAndDraw20(dt, w, h) {
+      const phys = computePhysics20();
+      const totalSpan = phys.deltaS;
+
+      if (state.isPlaying) {
+        state.anim20.elapsed += dt;
+        state.anim20.distanceTraveled += phys.v * dt;
+
+        const preMargin = phys.d * 0.45;
+        const postMargin = phys.d * 0.55;
+        const cycleLength = preMargin + totalSpan + postMargin;
+
+        if (state.anim20.distanceTraveled > cycleLength) {
+          state.anim20.distanceTraveled = 0;
+          state.anim20.lastJointIndex = -1;
+        }
+
+        const posRelJ0 = state.anim20.distanceTraveled - preMargin;
+        const currentJointIdx = Math.floor((posRelJ0 + 0.15) / phys.d);
+        if (
+          currentJointIdx >= 0 &&
+          currentJointIdx < phys.numJoints &&
+          currentJointIdx !== state.anim20.lastJointIndex &&
+          Math.abs(posRelJ0 - currentJointIdx * phys.d) < phys.v * dt * 1.6 + 0.25
+        ) {
+          state.anim20.lastJointIndex = currentJointIdx;
+          state.anim20.pulseIntensity = 1.0;
+          state.anim20.suspensionVel = -46;
+        }
+
+        const kSpring = 190;
+        const cDamp = 18;
+        const accSusp = -kSpring * state.anim20.suspensionCompression - cDamp * state.anim20.suspensionVel;
+        state.anim20.suspensionVel += accSusp * dt;
+        state.anim20.suspensionCompression += state.anim20.suspensionVel * dt;
+
+        state.anim20.pulseIntensity = Math.max(0, state.anim20.pulseIntensity - dt * 2.8);
+
+        state.anim20.waveHistory.push({
+          t: state.anim20.elapsed,
+          val: state.anim20.pulseIntensity
+        });
+        if (state.anim20.waveHistory.length > 260) {
+          state.anim20.waveHistory.shift();
+        }
+      }
+
+      const splitY = h * 0.63;
+      const deckY = splitY - 48;
+      const marginX = Math.max(48, w * 0.08);
+      const spanPx = w - marginX * 2;
+      const jointSpacingPx = spanPx / phys.numIntervals;
+
+      ctx.save();
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, splitY);
+      skyGrad.addColorStop(0, '#1e293b');
+      skyGrad.addColorStop(0.55, '#334155');
+      skyGrad.addColorStop(1, '#365314');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, splitY);
+
+      ctx.beginPath();
+      ctx.moveTo(0, splitY);
+      ctx.lineTo(0, deckY - 22);
+      ctx.quadraticCurveTo(w * 0.25, deckY - 58, w * 0.52, deckY - 30);
+      ctx.quadraticCurveTo(w * 0.78, deckY - 8, w, deckY - 42);
+      ctx.lineTo(w, splitY);
+      ctx.closePath();
+      ctx.fillStyle = textures.mossPattern || '#4d5b23';
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(15, 23, 10, 0.35)';
+      ctx.fill();
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, splitY, w, h - splitY);
+
+      for (let i = 0; i < phys.numJoints; i++) {
+        const jx = marginX + i * jointSpacingPx;
+        if (i % 2 === 1 || phys.numJoints <= 4) {
+          const pGrad = ctx.createLinearGradient(jx - 9, 0, jx + 9, 0);
+          pGrad.addColorStop(0, '#64748b');
+          pGrad.addColorStop(0.4, '#cbd5e1');
+          pGrad.addColorStop(1, '#475569');
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(jx - 9, deckY + 14, 18, splitY - deckY - 14);
+        }
+      }
+
+      for (let i = 0; i < phys.numJoints; i++) {
+        const jx = marginX + i * jointSpacingPx;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(jx + 4, deckY - 4);
+        ctx.lineTo(jx + 4, deckY - 30);
+        ctx.stroke();
+        drawMiniatureLampPost(ctx, jx + 4, deckY - 30, 0);
+      }
+
+      ctx.fillStyle = textures.concretePattern || '#94a3b8';
+      ctx.fillRect(marginX - 32, deckY, spanPx + 64, 15);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(marginX - 32, deckY - 4, spanPx + 64, 4);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(marginX - 32, deckY, spanPx + 64, 15);
+
+      for (let i = 0; i < phys.numJoints; i++) {
+        const jx = marginX + i * jointSpacingPx;
+        const isTriggered = state.anim20.lastJointIndex === i && state.anim20.pulseIntensity > 0.25;
+
+        ctx.strokeStyle = isTriggered ? '#c084fc' : '#f97316';
+        ctx.lineWidth = isTriggered ? 3.8 : 2.8;
+        ctx.beginPath();
+        ctx.moveTo(jx, deckY - 6);
+        ctx.lineTo(jx, deckY + 23);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(jx - 14, deckY + 26, 28, 17, 4);
+        ctx.fill();
+
+        ctx.fillStyle = isTriggered ? '#e879f9' : '#fb923c';
+        ctx.font = 'bold 11.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`J${i}`, jx, deckY + 34.5);
+      }
+
+      const xJ0 = marginX;
+      const xJ1 = marginX + jointSpacingPx;
+      const cotaY = deckY - 68;
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(xJ0, cotaY - 5);
+      ctx.lineTo(xJ0, cotaY + 5);
+      ctx.moveTo(xJ0, cotaY);
+      ctx.lineTo(xJ1, cotaY);
+      ctx.moveTo(xJ1, cotaY - 5);
+      ctx.lineTo(xJ1, cotaY + 5);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.beginPath();
+      ctx.roundRect((xJ0 + xJ1) / 2 - 72, cotaY - 24, 144, 18, 5);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`d = ${fmt(phys.d, 1)} m · T = ${fmt(phys.T, 2)} s`, (xJ0 + xJ1) / 2, cotaY - 15);
+      ctx.restore();
+
+      const preMargin = phys.d * 0.45;
+      const posRelJ0 = state.anim20.distanceTraveled - preMargin;
+      const carAxleX = marginX + (posRelJ0 / phys.d) * jointSpacingPx;
+      const bodyOffsetY = Math.max(-7, Math.min(4, state.anim20.suspensionCompression));
+
+      drawSideViewCar(ctx, carAxleX, deckY - 4, state.anim20.pulseIntensity, bodyOffsetY);
+
+      drawArrow(
+        ctx,
+        carAxleX + 20,
+        deckY - 28,
+        carAxleX + 86,
+        deckY - 28,
+        '#2563eb',
+        3.2,
+        10,
+        `v = ${fmt(state.params[20].v_kmh, 0)} km/h`,
+        { x: 10, y: -14 }
+      );
+
+      if (state.anim20.pulseIntensity > 0.08) {
+        const arrowH = 26 + state.anim20.pulseIntensity * 38;
+        drawArrow(
+          ctx,
+          carAxleX,
+          deckY - 8,
+          carAxleX,
+          deckY - 8 - arrowH,
+          '#9333ea',
+          3.6,
+          11,
+          `Excitación (${fmt(phys.fe, 2)} Hz)`,
+          { x: 0, y: -14 }
+        );
+      }
+
+      const oscTop = splitY + 8;
+      const oscH = h - oscTop - 10;
+      const oscLeft = marginX;
+      const oscW = spanPx;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(oscLeft, oscTop, oscW, oscH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      const baseY = oscTop + oscH - 20;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(oscLeft + 12, baseY);
+      ctx.lineTo(oscLeft + oscW - 12, baseY);
+      ctx.stroke();
+
+      const hist = state.anim20.waveHistory;
+      if (hist.length > 1) {
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i < hist.length; i++) {
+          const px = oscLeft + 12 + (i / 260) * (oscW - 24);
+          const py = baseY - hist[i].val * (oscH - 40);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`SEÑAL DE EXCITACIÓN VERTICAL · fₑ = ${fmt(phys.fe, 2)} Hz  (T = ${fmt(phys.T, 3)} s)`, oscLeft + 14, oscTop + 15);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'right';
+      ctx.fillText(`J0→J${phys.numIntervals}: ${phys.numIntervals} int. = ${fmt(phys.deltaT, 2)} s`, oscLeft + oscW - 14, oscTop + 15);
+      ctx.restore();
+
+      drawHuangjuewanMinimap(ctx, w, h, 20);
+
+      document.getElementById('telemetry-left').innerHTML = `
+        <span>T = ${fmt(phys.T, 3)} s</span>
+        <span>fₑ = ${fmt(phys.fe, 2)} Hz</span>
+        <span>Δs (${phys.numIntervals} int.) = ${fmt(phys.deltaS, 1)} m</span>
+      `;
+      document.getElementById('telemetry-right').textContent =
+        `Tiempo total J0→J${phys.numIntervals}: ${fmt(phys.deltaT, 2)} s`;
+    }
+
+    function drawSideViewCar(ctx, frontAxleX, groundY, pulseIntensity = 0, bodyOffsetY = 0) {
+      ctx.save();
+      const wheelBase = 36;
+      const rearAxleX = frontAxleX - wheelBase;
+      const wheelR = 6.5;
+
+      if (pulseIntensity > 0.05) {
+        ctx.strokeStyle = `rgba(192, 132, 252, ${pulseIntensity * 0.9})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(frontAxleX, groundY - wheelR, wheelR + (1 - pulseIntensity) * 20, Math.PI, 0);
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.translate(0, bodyOffsetY);
+
+      const bodyGrad = ctx.createLinearGradient(0, groundY - 25, 0, groundY - 6);
+      bodyGrad.addColorStop(0, '#fb923c');
+      bodyGrad.addColorStop(1, '#ea580c');
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+
+      ctx.beginPath();
+      ctx.moveTo(rearAxleX - 10, groundY - wheelR);
+      ctx.lineTo(rearAxleX - 10, groundY - 16);
+      ctx.lineTo(rearAxleX - 2, groundY - 24);
+      ctx.lineTo(frontAxleX - 10, groundY - 24);
+      ctx.lineTo(frontAxleX - 1, groundY - 16);
+      ctx.lineTo(frontAxleX + 11, groundY - 14);
+      ctx.lineTo(frontAxleX + 11, groundY - wheelR);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(rearAxleX - 1, groundY - 22);
+      ctx.lineTo(frontAxleX - 11, groundY - 22);
+      ctx.lineTo(frontAxleX - 4, groundY - 16);
+      ctx.lineTo(rearAxleX - 4, groundY - 16);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(frontAxleX + 9, groundY - 13, 2.5, 3.5);
+      ctx.restore();
+
+      const wheelAngle = (frontAxleX * 0.14) % (Math.PI * 2);
+      [rearAxleX, frontAxleX].forEach((wx, idx) => {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(wx, groundY - wheelR, wheelR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = idx === 1 && pulseIntensity > 0.2 ? '#e879f9' : '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(wx, groundY - wheelR, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(wx + Math.cos(wheelAngle) * 3, groundY - wheelR + Math.sin(wheelAngle) * 3);
+        ctx.lineTo(wx - Math.cos(wheelAngle) * 3, groundY - wheelR - Math.sin(wheelAngle) * 3);
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // BUCLE PRINCIPAL DE ANIMACIÓN
+    // =========================================================================
+    function animate(timestamp) {
+      if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+      const rawDt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+      const dt = rawDt * state.timeScale;
+      state.lastTimestamp = timestamp;
+
+      const { width, height } = resizeCanvas();
+
+      if (state.activeTab === 18) {
+        updateAndDraw18(dt, width, height);
+      } else if (state.activeTab === 19) {
+        updateAndDraw19(dt, width, height);
+      } else {
+        updateAndDraw20(dt, width, height);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initProceduralTextures();
+      switchTab(18);
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
